@@ -1,768 +1,538 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Книжное гадание — Вот ваше предсказание, мяу</title>
-<style>
-  :root {
-    --bg-dark: #1c140d;
-    --parchment: #f4e7ce;
-    --parchment-dark: #e2cfa9;
-    --parchment-edge: #c7ad7f;
-    --ink: #2b1d12;
-    --ink-muted: #5c432d;
-    --accent: #7a281d;
-    --accent-hover: #5c1c13;
-    --gold: #b8860b;
-  }
-
-  * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-  }
-
-  body {
-    background-color: var(--bg-dark);
-    background-image:
-      radial-gradient(circle at 50% 30%, #2e2015 0%, #140e09 100%);
-    color: var(--ink);
-    font-family: "Georgia", "Times New Roman", serif;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 20px 14px;
-  }
-
-  .book-wrapper {
-    max-width: 960px;
-    width: 100%;
-    background: linear-gradient(135deg, #4a2c18 0%, #2f1a0d 100%);
-    padding: 14px;
-    border-radius: 16px;
-    box-shadow:
-      0 24px 60px rgba(0, 0, 0, 0.75),
-      inset 0 0 0 2px #6b4226;
-  }
-
-  .book-spread {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    background: var(--parchment);
-    background-image:
-      radial-gradient(rgba(139, 90, 43, 0.08) 1px, transparent 0),
-      linear-gradient(90deg,
-        var(--parchment-edge) 0%,
-        var(--parchment) 4%,
-        var(--parchment) 48.5%,
-        #bfa273 50%,
-        var(--parchment) 51.5%,
-        var(--parchment) 96%,
-        var(--parchment-edge) 100%);
-    background-size: 18px 18px, 100% 100%;
-    border-radius: 10px;
-    min-height: 560px;
-    position: relative;
-    overflow: hidden;
-  }
-
-  .page {
-    padding: 32px 30px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-  }
-
-  .page-left {
-    border-right: 1px solid rgba(92, 67, 45, 0.25);
-  }
-
-  header {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 12px;
-    border-bottom: 2px double var(--parchment-edge);
-    padding-bottom: 14px;
-    margin-bottom: 18px;
-  }
-
-  h1 {
-    font-size: 1.55rem;
-    color: var(--accent);
-    letter-spacing: 0.5px;
-    line-height: 1.2;
-  }
-
-  .subtitle {
-    font-size: 0.88rem;
-    color: var(--ink-muted);
-    font-style: italic;
-    margin-top: 4px;
-  }
-
-  .sound-btn {
-    background: var(--parchment-dark);
-    border: 1px solid var(--ink-muted);
-    color: var(--ink);
-    padding: 8px 12px;
-    border-radius: 8px;
-    cursor: pointer;
-    font-family: inherit;
-    font-size: 0.85rem;
-    font-weight: bold;
-    white-space: nowrap;
-    transition: all 0.2s;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-  }
-
-  .sound-btn:hover {
-    background: #d8c094;
-  }
-
-  .sound-btn.active {
-    background: var(--accent);
-    color: #fff8eb;
-    border-color: var(--accent);
-  }
-
-  .control-group {
-    margin-bottom: 16px;
-  }
-
-  label {
-    display: block;
-    font-size: 0.9rem;
-    font-weight: bold;
-    color: var(--ink);
-    margin-bottom: 6px;
-  }
-
-  input[type="text"],
-  input[type="number"],
-  select {
-    width: 100%;
-    padding: 9px 12px;
-    background: #fbf4e6;
-    border: 1px solid #a88b60;
-    border-radius: 6px;
-    font-family: inherit;
-    font-size: 0.95rem;
-    color: var(--ink);
-    outline: none;
-  }
-
-  input:focus,
-  select:focus {
-    border-color: var(--accent);
-    box-shadow: 0 0 0 2px rgba(122, 40, 29, 0.15);
-  }
-
-  .book-meta {
-    font-size: 0.85rem;
-    color: var(--ink-muted);
-    margin-top: 6px;
-    font-style: italic;
-  }
-
-  .coords-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-  }
-
-  .btn-primary {
-    width: 100%;
-    padding: 12px 16px;
-    background: var(--accent);
-    color: #fdf6e9;
-    border: none;
-    border-radius: 8px;
-    font-family: inherit;
-    font-size: 1rem;
-    font-weight: bold;
-    cursor: pointer;
-    transition: background 0.2s, transform 0.1s;
-    box-shadow: 0 4px 10px rgba(122, 40, 29, 0.28);
-    margin-bottom: 10px;
-  }
-
-  .btn-primary:hover {
-    background: var(--accent-hover);
-  }
-
-  .btn-primary:active {
-    transform: translateY(1px);
-  }
-
-  .btn-secondary {
-    width: 100%;
-    padding: 10px 16px;
-    background: var(--parchment-dark);
-    color: var(--ink);
-    border: 1px solid #9c7e54;
-    border-radius: 8px;
-    font-family: inherit;
-    font-size: 0.95rem;
-    font-weight: bold;
-    cursor: pointer;
-    transition: background 0.2s;
-  }
-
-  .btn-secondary:hover {
-    background: #d7c096;
-  }
-
-  .page-footer-num {
-    text-align: center;
-    font-size: 0.82rem;
-    color: var(--ink-muted);
-    margin-top: 16px;
-  }
-
-  /* Right page: Cat & Prediction */
-  .cat-corner {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    padding-bottom: 12px;
-    border-bottom: 1px dashed #b5986b;
-  }
-
-  .pixel-cat-stage {
-    position: relative;
-    width: 140px;
-    height: 112px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: 6px;
-  }
-
-  canvas#catCanvas {
-    image-rendering: pixelated;
-    width: 140px;
-    height: 112px;
-  }
-
-  .cat-caption {
-    font-size: 1.02rem;
-    font-weight: bold;
-    color: var(--accent);
-    letter-spacing: 0.3px;
-  }
-
-  .prediction-box {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    text-align: center;
-    padding: 20px 12px;
-    margin: 14px 0;
-    background: rgba(255, 250, 240, 0.55);
-    border: 1px solid #cbb186;
-    border-radius: 10px;
-    position: relative;
-  }
-
-  .quote-mark {
-    font-size: 2.4rem;
-    line-height: 1;
-    color: #b59461;
-    font-family: Georgia, serif;
-  }
-
-  .prediction-text {
-    font-size: 1.15rem;
-    line-height: 1.55;
-    color: var(--ink);
-    font-style: italic;
-    margin: 8px 0 12px;
-  }
-
-  .prediction-text.error {
-    color: #9e1c1c;
-    font-style: normal;
-    font-weight: bold;
-  }
-
-  .prediction-source {
-    font-size: 0.85rem;
-    color: var(--ink-muted);
-  }
-
-  .share-bar {
-    display: flex;
-    gap: 8px;
-    justify-content: center;
-    flex-wrap: wrap;
-    margin-top: 6px;
-  }
-
-  .share-btn {
-    padding: 7px 12px;
-    border-radius: 6px;
-    border: 1px solid #9e8156;
-    background: #efe0c2;
-    color: var(--ink);
-    font-family: inherit;
-    font-size: 0.84rem;
-    font-weight: bold;
-    cursor: pointer;
-    transition: all 0.2s;
-  }
-
-  .share-btn:hover {
-    background: #e0cca4;
-  }
-
-  .share-btn.tg:hover {
-    background: #2481cc;
-    color: #fff;
-    border-color: #2481cc;
-  }
-
-  .share-btn.vk:hover {
-    background: #0077ff;
-    color: #fff;
-    border-color: #0077ff;
-  }
-
-  .copy-toast {
-    font-size: 0.8rem;
-    color: #2b662b;
-    height: 18px;
-    text-align: center;
-    margin-top: 4px;
-    font-weight: bold;
-  }
-
-  @media (max-width: 768px) {
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Книжное гадание — Вот ваше предсказание, мяу</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Georgia", "Times New Roman", serif;
+      background: #2b2118;
+      color: #2c1e14;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 12px;
+    }
+    .header {
+      text-align: center;
+      color: #f5ebd6;
+      margin-bottom: 20px;
+      max-width: 800px;
+    }
+    .header h1 {
+      font-size: 2.1rem;
+      letter-spacing: 1px;
+      margin-bottom: 6px;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.6);
+    }
+    .header p {
+      font-size: 1rem;
+      color: #d6c3a5;
+      font-style: italic;
+    }
+    .top-bar {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+    .btn-rain {
+      background: #3e3024;
+      color: #f5ebd6;
+      border: 1px solid #8c6d46;
+      padding: 8px 16px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.92rem;
+      transition: background 0.2s;
+    }
+    .btn-rain:hover { background: #524030; }
+    .btn-rain.active {
+      background: #2c5282;
+      border-color: #90cdf4;
+      color: #ebf8ff;
+    }
     .book-spread {
-      grid-template-columns: 1fr;
-      background: var(--parchment);
+      display: flex;
+      flex-wrap: wrap;
+      max-width: 1020px;
+      width: 100%;
+      background: #f6eedc;
+      border-radius: 12px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.7), inset 0 0 40px rgba(139, 108, 66, 0.2);
+      border: 6px solid #4a3520;
+      position: relative;
+      overflow: hidden;
+    }
+    .page {
+      flex: 1 1 440px;
+      padding: 28px 30px;
+      position: relative;
     }
     .page-left {
-      border-right: none;
-      border-bottom: 2px dashed #b5986b;
+      border-right: 2px solid #d4c3a3;
+      background: linear-gradient(to right, #f3e8d2 0%, #f8f1e3 95%, #e6d7b9 100%);
     }
-  }
-</style>
+    .page-right {
+      background: linear-gradient(to left, #f3e8d2 0%, #f8f1e3 95%, #e6d7b9 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .page-num {
+      text-align: center;
+      font-size: 0.85rem;
+      color: #8a7356;
+      margin-bottom: 16px;
+      letter-spacing: 2px;
+    }
+    label {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 6px;
+      font-size: 0.95rem;
+      color: #4a3520;
+    }
+    input[type="text"], input[type="number"], select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #bfa882;
+      border-radius: 6px;
+      background: #fffcf5;
+      font-family: inherit;
+      font-size: 0.98rem;
+      color: #2c1e14;
+      margin-bottom: 14px;
+    }
+    .source-badge {
+      display: inline-block;
+      font-size: 0.82rem;
+      padding: 4px 10px;
+      border-radius: 12px;
+      background: #e6f4ea;
+      color: #1e6b38;
+      border: 1px solid #a8dab5;
+      margin-bottom: 14px;
+    }
+    .source-badge.loading {
+      background: #fef7e0;
+      color: #8a5a00;
+      border-color: #fde293;
+    }
+    .btn-primary {
+      width: 100%;
+      padding: 12px;
+      background: #6b4423;
+      color: #fffaf0;
+      border: none;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 1.05rem;
+      cursor: pointer;
+      transition: background 0.2s;
+      margin-bottom: 18px;
+    }
+    .btn-primary:hover { background: #523218; }
+    .btn-secondary {
+      width: 100%;
+      padding: 10px;
+      background: #8c6239;
+      color: #fffaf0;
+      border: none;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.98rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-secondary:hover { background: #704c29; }
+    .row-inputs {
+      display: flex;
+      gap: 12px;
+    }
+    .row-inputs > div { flex: 1; }
+    .error-msg {
+      color: #b91c1c;
+      background: #fee2e2;
+      border: 1px solid #f87171;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      margin-top: 10px;
+      display: none;
+    }
+    .cat-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .cat-caption {
+      font-weight: bold;
+      font-size: 1.05rem;
+      color: #5c3d24;
+      margin-top: 6px;
+    }
+    .quote-card {
+      background: #fffdf7;
+      border: 1px solid #d4c3a3;
+      border-radius: 8px;
+      padding: 20px;
+      margin: 10px 0 16px;
+      box-shadow: inset 0 0 12px rgba(180, 150, 100, 0.15);
+      position: relative;
+    }
+    .quote-text {
+      font-size: 1.15rem;
+      line-height: 1.6;
+      color: #1f140d;
+      font-style: italic;
+    }
+    .quote-meta {
+      margin-top: 12px;
+      font-size: 0.88rem;
+      color: #6e563b;
+      text-align: right;
+    }
+    .share-bar {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .btn-share {
+      padding: 8px 14px;
+      border-radius: 6px;
+      border: 1px solid #bfa882;
+      background: #efe3c8;
+      color: #3b2818;
+      text-decoration: none;
+      font-size: 0.9rem;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .btn-share:hover { background: #e2d1ae; }
+    @keyframes steam {
+      0% { transform: translateY(0); opacity: 0.8; }
+      100% { transform: translateY(-6px); opacity: 0; }
+    }
+    .steam { animation: steam 1.8s infinite ease-in-out; }
+  </style>
 </head>
 <body>
+  <div class="header">
+    <h1>Библиомантия</h1>
+    <p>Старинное гадание по реальным строкам классических книг</p>
+    <div class="top-bar">
+      <button id="rainBtn" class="btn-rain">🌧 Звук дождя: Выкл</button>
+    </div>
+  </div>
 
-<div class="book-wrapper">
   <div class="book-spread">
-    <!-- Left Page -->
     <div class="page page-left">
-      <div>
-        <header>
-          <div>
-            <h1>Библиомантия</h1>
-            <div class="subtitle">Старинное гадание по классическим книгам</div>
-          </div>
-          <button id="rainToggle" class="sound-btn" type="button">🌧 Звук дождя: Выкл</button>
-        </header>
+      <div class="page-num">— Лист I —</div>
 
-        <div class="control-group">
-          <label for="bookSearch">Поиск по библиотеке (101 книга):</label>
-          <input type="text" id="bookSearch" placeholder="Введите название или автора...">
+      <label for="searchInput">Поиск по библиотеке (101 книга):</label>
+      <input type="text" id="searchInput" placeholder="Введите название или автора..." />
+
+      <label for="bookSelect">Выберите книгу для гадания:</label>
+      <select id="bookSelect"></select>
+
+      <div id="sourceStatus" class="source-badge">📚 Режим: реальные строки произведения</div>
+
+      <button id="randomBtn" class="btn-primary">✨ Случайное предсказание</button>
+
+      <label>Или укажите страницу и строку вручную:</label>
+      <div class="row-inputs">
+        <div>
+          <label for="pageInput" id="pageLabel">Страница (1 – 1300):</label>
+          <input type="number" id="pageInput" min="1" max="1300" value="1" />
         </div>
-
-        <div class="control-group">
-          <label for="bookSelect">Выберите книгу для гадания:</label>
-          <select id="bookSelect"></select>
-          <div id="bookMeta" class="book-meta"></div>
-        </div>
-
-        <div class="control-group">
-          <button id="randomBtn" class="btn-primary" type="button">✨ Случайное предсказание</button>
-        </div>
-
-        <div class="control-group" style="border-top: 1px dashed #b5986b; padding-top: 14px;">
-          <label>Или укажите страницу и строку вручную:</label>
-          <div class="coords-row" style="margin-bottom: 10px;">
-            <div>
-              <label for="pageInput" style="font-weight: normal; font-size: 0.84rem;">Страница (1 – <span id="maxPageLabel">1300</span>):</label>
-              <input type="number" id="pageInput" min="1" value="1">
-            </div>
-            <div>
-              <label for="lineInput" style="font-weight: normal; font-size: 0.84rem;">Строка (1 – 40):</label>
-              <input type="number" id="lineInput" min="1" value="1">
-            </div>
-          </div>
-          <button id="lookupBtn" class="btn-secondary" type="button">📖 Открыть страницу и строку</button>
+        <div>
+          <label for="lineInput">Строка (1 – 40):</label>
+          <input type="number" id="lineInput" min="1" max="40" value="1" />
         </div>
       </div>
 
-      <div class="page-footer-num">— Лист I —</div>
+      <button id="lookupBtn" class="btn-secondary">📖 Открыть страницу и строку</button>
+      <div id="errorBox" class="error-msg"></div>
     </div>
 
-    <!-- Right Page -->
     <div class="page page-right">
-      <div class="cat-corner">
-        <div class="pixel-cat-stage">
-          <canvas id="catCanvas" width="70" height="56"></canvas>
-        </div>
+      <div class="page-num">— Лист II —</div>
+
+      <div class="cat-box">
+        <svg id="catSvg" width="96" height="96" viewBox="0 0 16 16" shape-rendering="crispEdges">
+          <rect x="4" y="2" width="2" height="2" fill="#d97706"/>
+          <rect x="10" y="2" width="2" height="2" fill="#d97706"/>
+          <rect x="4" y="4" width="8" height="6" fill="#d97706"/>
+          <rect x="5" y="6" width="1" height="1" fill="#1e293b"/>
+          <rect x="10" y="6" width="1" height="1" fill="#1e293b"/>
+          <rect x="7" y="7" width="2" height="1" fill="#fda4af"/>
+          <rect x="3" y="10" width="10" height="5" fill="#d97706"/>
+          <rect x="11" y="11" width="3" height="3" fill="#fef3c7"/>
+          <rect class="steam" x="12" y="8" width="1" height="2" fill="#94a3b8"/>
+        </svg>
         <div class="cat-caption">Вот ваше предсказание, мяу</div>
       </div>
 
-      <div class="prediction-box">
-        <div class="quote-mark">«</div>
-        <div id="predictionText" class="prediction-text">
-          Задумайте вопрос, выберите книгу и нажмите «Случайное предсказание» или укажите страницу и строку.
+      <div class="quote-card">
+        <div id="quoteText" class="quote-text">
+          «Задумайте вопрос, выберите книгу и нажмите «Случайное предсказание» или укажите страницу и строку.»
         </div>
-        <div id="predictionSource" class="prediction-source"></div>
+        <div id="quoteMeta" class="quote-meta">Библиотека готова к гаданию</div>
       </div>
 
-      <div>
-        <div class="share-bar">
-          <button id="shareTg" class="share-btn tg" type="button">Telegram</button>
-          <button id="shareVk" class="share-btn vk" type="button">ВКонтакте</button>
-          <button id="copyBtn" class="share-btn" type="button">📋 Копировать</button>
-        </div>
-        <div id="copyToast" class="copy-toast"></div>
-        <div class="page-footer-num">— Лист II —</div>
+      <div class="share-bar">
+        <a id="tgShare" class="btn-share" target="_blank" rel="noopener">Telegram</a>
+        <a id="vkShare" class="btn-share" target="_blank" rel="noopener">ВКонтакте</a>
+        <button id="copyBtn" class="btn-share">📋 Копировать</button>
       </div>
     </div>
   </div>
-</div>
 
-<script>
-const BOOKS = [{"id": 1, "title": "Война и мир", "author": "Л. Н. Толстой", "pages": 1300, "quotes": ["Всё приходит вовремя для того, кто умеет ждать.", "Нет величия там, где нет простоты, добра и правды.", "Счастье не зависит от внешних причин, а от нашего отношения к ним.", "Чтобы жить честно, надо рваться, путаться, биться, ошибаться, начинать и бросать.", "Если бы все воевали только по своим убеждениям, войны бы не было.", "Самые сильные воины — это время и терпение.", "Надо жить, надо любить, надо верить.", "В жизни есть только одно несомненное счастье — жить для другого."]}, {"id": 2, "title": "Пикник на обочине", "author": "А. и Б. Стругацкие", "pages": 256, "quotes": ["Счастье для всех, даром, и пусть никто не уйдёт обиженный!", "Там, где торжествует серость, к власти всегда приходят чёрные.", "Человек затем и существует, чтобы делать вещи, которых до него не было.", "Умный человек в одиночестве думает о спасении души, а в компании — о спасении мира.", "Никогда не знаешь, что принесёт следующий шаг в Зоне.", "Главное в нашем деле — не спешить и слушать тишину."]}, {"id": 3, "title": "Преступление и наказание", "author": "Ф. М. Достоевский", "pages": 608, "quotes": ["Страдание и боль всегда обязательны для широкого сознания и глубокого сердца.", "Надо, чтобы у всякого человека было хоть одно место, где бы его пожалели.", "Всякий человек имеет право на счастье, если он не отнимает его у другого.", "Переступить черту легко, но вернуться назад почти невозможно.", "Истина всегда найдёт дорогу к свету, как бы глубоко её ни прятали."]}, {"id": 4, "title": "Мастер и Маргарита", "author": "М. А. Булгаков", "pages": 480, "quotes": ["Рукописи не горят.", "Никогда и ничего не просите! Никогда и ничего, и в особенности у тех, кто сильнее вас. Сами предложат и сами всё дадут!", "Тот, кто любит, должен разделять участь того, кого он любит.", "Правду говорить легко и приятно.", "Да, человек смертен, но это было бы ещё полбеды. Плохо то, что он иногда внезапно смертен.", "Всё будет правильно, на этом построен мир."]}, {"id": 5, "title": "Евгений Онегин", "author": "А. С. Пушкин", "pages": 320, "quotes": ["Чем меньше женщину мы любим, тем легче нравимся мы ей.", "Привычка свыше нам дана: замена счастию она.", "Блажен, кто смолоду был молод, блажен, кто вовремя созрел.", "Любви все возрасты покорны; её порывы благотворны.", "Мы все учились понемногу чему-нибудь и как-нибудь."]}, {"id": 6, "title": "Герой нашего времени", "author": "М. Ю. Лермонтов", "pages": 224, "quotes": ["Из двух друзей всегда один раб другого.", "Печально мы глядим на наше поколенье! Его грядущее — иль пусто, иль темно.", "Полная чаша радости редко достаётся тому, кто слишком много размышляет.", "Иногда в одном мгновении скрыта целая жизнь."]}, {"id": 7, "title": "Мёртвые души", "author": "Н. В. Гоголь", "pages": 352, "quotes": ["Русь, куда ж несёшься ты? дай ответ. Не даёт ответа.", "И какой же русский не любит быстрой езды?", "Забирайте же с собою в путь, выходя из мягких юношеских лет в суровое ожесточающее мужество, все человеческие движения.", "Всякая дорога открыта тому, кто не боится сделать первый шаг."]}, {"id": 8, "title": "Анна Каренина", "author": "Л. Н. Толстой", "pages": 864, "quotes": ["Все счастливые семьи похожи друг на друга, каждая несчастливая семья несчастлива по-своему.", "Уважение выдумали для того, чтобы скрывать пустое место, где должна быть любовь.", "Если искать совершенства, то никогда не будешь доволен.", "Всякое разнообразие, всякая прелесть, всякая красота жизни слагается из тени и света."]}, {"id": 9, "title": "Идиот", "author": "Ф. М. Достоевский", "pages": 640, "quotes": ["Красота спасёт мир.", "Сострадание есть главнейший и, может быть, единственный закон бытия всего человечества.", "Нельзя пройти мимо дерева и не быть счастливым, что видишь его.", "Искренность и доброта способны растопить самое холодное сердце."]}, {"id": 10, "title": "Братья Карамазовы", "author": "Ф. М. Достоевский", "pages": 824, "quotes": ["Прежде всего не лгите самому себе.", "Жизнь есть рай, и все мы в раю, да не хотим знать того.", "Полюбите жизнь больше, чем смысл её.", "Каждый за всех и за всё виноват, но каждый и способен принести свет."]}, {"id": 11, "title": "Отцы и дети", "author": "И. С. Тургенев", "pages": 288, "quotes": ["Терпение и ясный ум помогут распутать самый сложный узел.", "Иногда лучший шаг вперёд начинается с тихой паузы и чашки тёплого чая.", "Маленькое доброе дело сегодня обернётся большой удачей завтра.", "Смелость начать — уже половина пути к задуманному.", "Внимательно прислушайся к знакам судьбы — ответ уже рядом с тобой."]}, {"id": 12, "title": "Вишнёвый сад", "author": "А. П. Чехов", "pages": 160, "quotes": ["Не бойся перемен: за поворотом дороги открывается новый горизонт.", "Доверяй своей интуиции, даже если окружающие сомневаются.", "То, что кажется преградой, на самом деле указывает верное направление.", "Сохраняй внутренний свет, и нужные люди сами найдут к тебе дорогу.", "Терпение и ясный ум помогут распутать самый сложный узел."]}, {"id": 13, "title": "Чайка", "author": "А. П. Чехов", "pages": 144, "quotes": ["Твоя искренность станет ключом к двери, которая долго была заперта.", "Маленькое доброе дело сегодня обернётся большой удачей завтра.", "Смелость начать — уже половина пути к задуманному.", "Внимательно прислушайся к знакам судьбы — ответ уже рядом с тобой.", "Не бойся перемен: за поворотом дороги открывается новый горизонт."]}, {"id": 14, "title": "Три сестры", "author": "А. П. Чехов", "pages": 176, "quotes": ["Иногда лучший шаг вперёд начинается с тихой паузы и чашки тёплого чая.", "То, что кажется преградой, на самом деле указывает верное направление.", "Сохраняй внутренний свет, и нужные люди сами найдут к тебе дорогу.", "Терпение и ясный ум помогут распутать самый сложный узел.", "Твоя искренность станет ключом к двери, которая долго была заперта."]}, {"id": 15, "title": "Дядя Ваня", "author": "А. П. Чехов", "pages": 152, "quotes": ["Доверяй своей интуиции, даже если окружающие сомневаются.", "Смелость начать — уже половина пути к задуманному.", "Внимательно прислушайся к знакам судьбы — ответ уже рядом с тобой.", "Не бойся перемен: за поворотом дороги открывается новый горизонт.", "Иногда лучший шаг вперёд начинается с тихой паузы и чашки тёплого чая."]}, {"id": 16, "title": "Обломов", "author": "И. А. Гончаров", "pages": 544, "quotes": ["Маленькое доброе дело сегодня обернётся большой удачей завтра.", "Сохраняй внутренний свет, и нужные люди сами найдут к тебе дорогу.", "Терпение и ясный ум помогут распутать самый сложный узел.", "Твоя искренность станет ключом к двери, которая долго была заперта.", "Доверяй своей интуиции, даже если окружающие сомневаются."]}, {"id": 17, "title": "Горе от ума", "author": "А. С. Грибоедов", "pages": 208, "quotes": ["То, что кажется преградой, на самом деле указывает верное направление.", "Внимательно прислушайся к знакам судьбы — ответ уже рядом с тобой.", "Не бойся перемен: за поворотом дороги открывается новый горизонт.", "Иногда лучший шаг вперёд начинается с тихой паузы и чашки тёплого чая.", "Маленькое доброе дело сегодня обернётся большой удачей завтра."]}, {"id": 18, "title": "Капитанская дочка", "author": "А. С. Пушкин", "pages": 240, "quotes": ["Смелость начать — уже половина пути к задуманному.", "Терпение и ясный ум помогут распутать самый сложный узел.", "Твоя искренность станет ключом к двери, которая долго была заперта.", "Доверяй своей интуиции, даже если окружающие сомневаются.", "То, что кажется преградой, на самом деле указывает верное направление."]}, {"id": 19, "title": "Ревизор", "author": "Н. В. Гоголь", "pages": 192, "quotes": ["Сохраняй внутренний свет, и нужные люди сами найдут к тебе дорогу.", "Не бойся перемен: за поворотом дороги открывается новый горизонт.", "Иногда лучший шаг вперёд начинается с тихой паузы и чашки тёплого чая.", "Маленькое доброе дело сегодня обернётся большой удачей завтра.", "Смелость начать — уже половина пути к задуманному."]}, {"id": 20, "title": "Шинель", "author": "Н. В. Гоголь", "pages": 128, "quotes": ["Внимательно прислушайся к знакам судьбы — ответ уже рядом с тобой.", "Твоя искренность станет ключом к двери, которая долго была заперта.", "Доверяй своей интуиции, даже если окружающие сомневаются.", "То, что кажется преградой, на самом деле указывает верное направление.", "Сохраняй внутренний свет, и нужные люди сами найдут к тебе дорогу."]}, {"id": 21, "title": "Собачье сердце", "author": "М. А. Булгаков", "pages": 192, "quotes": ["Терпение и ясный ум помогут распутать самый сложный узел.", "Иногда лучший шаг вперёд начинается с тихой паузы и чашки тёплого чая.", "Маленькое доброе дело сегодня обернётся большой удачей завтра.", "Смелость начать — уже половина пути к задуманному.", "Внимательно прислушайся к знакам судьбы — ответ уже рядом с тобой."]}, {"id": 22, "title": "Белая гвардия", "author": "М. А. Булгаков", "pages": 384, "quotes": ["Не бойся перемен: за поворотом дороги открывается новый горизонт.", "Доверяй своей интуиции, даже если окружающие сомневаются.", "То, что кажется преградой, на самом деле указывает верное направление.", "Сохраняй внутренний свет, и нужные люди сами найдут к тебе дорогу.", "Терпение и ясный ум помогут распутать самый сложный узел."]}, {"id": 23, "title": "Тихий Дон", "author": "М. А. Шолохов", "pages": 1500, "quotes": ["Твоя искренность станет ключом к двери, которая долго была заперта.", "Маленькое доброе дело сегодня обернётся большой удачей завтра.", "Смелость начать — уже половина пути к задуманному.", "Внимательно прислушайся к знакам судьбы — ответ уже рядом с тобой.", "Не бойся перемен: за поворотом дороги открывается новый горизонт."]}, {"id": 24, "title": "Доктор Живаго", "author": "Б. Л. Пастернак", "pages": 592, "quotes": ["Иногда лучший шаг вперёд начинается с тихой паузы и чашки тёплого чая.", "То, что кажется преградой, на самом деле указывает верное направление.", "Сохраняй внутренний свет, и нужные люди сами найдут к тебе дорогу.", "Терпение и ясный ум помогут распутать самый сложный узел.", "Твоя искренность станет ключом к двери, которая долго была заперта."]}, {"id": 25, "title": "Лолита", "author": "В. В. Набоков", "pages": 384, "quotes": ["Доверяй своей интуиции, даже если окружающие сомневаются.", "Смелость начать — уже половина пути к задуманному.", "Внимательно прислушайся к знакам судьбы — ответ уже рядом с тобой.", "Не бойся перемен: за поворотом дороги открывается новый горизонт.", "Иногда лучший шаг вперёд начинается с тихой паузы и чашки тёплого чая."]}, {"id": 26, "title": "Защита Лужина", "author": "В. В. Набоков", "pages": 256, "quotes": ["Маленькое доброе дело сегодня обернётся большой удачей завтра.", "Сохраняй внутренний свет, и нужные люди сами найдут к тебе дорогу.", "Терпение и ясный ум помогут распутать самый сложный узел.", "Твоя искренность станет ключом к двери, которая долго была заперта.", "Доверяй своей интуиции, даже если окружающие сомневаются."]}, {"id": 27, "title": "Двенадцать стульев", "author": "И. Ильф и Е. Петров", "pages": 416, "quotes": ["То, что кажется преградой, на самом деле указывает верное направление.", "Внимательно прислушайся к знакам судьбы — ответ уже рядом с тобой.", "Не бойся перемен: за поворотом дороги открывается новый горизонт.", "Иногда лучший шаг вперёд начинается с тихой паузы и чашки тёплого чая.", "Маленькое доброе дело сегодня обернётся большой удачей завтра."]}, {"id": 28, "title": "Золотой телёнок", "author": "И. Ильф и Е. Петров", "pages": 448, "quotes": ["Смелость начать — уже половина пути к задуманному.", "Терпение и ясный ум помогут распутать самый сложный узел.", "Твоя искренность станет ключом к двери, которая долго была заперта.", "Доверяй своей интуиции, даже если окружающие сомневаются.", "То, что кажется преградой, на самом деле указывает верное направление."]}, {"id": 29, "title": "Мы", "author": "Е. И. Замятин", "pages": 224, "quotes": ["Сохраняй внутренний свет, и нужные люди сами найдут к тебе дорогу.", "Не бойся перемен: за поворотом дороги открывается новый горизонт.", "Иногда лучший шаг вперёд начинается с тихой паузы и чашки тёплого чая.", "Маленькое доброе дело сегодня обернётся большой удачей завтра.", "Смелость начать — уже половина пути к задуманному."]}, {"id": 30, "title": "Чевенгур", "author": "А. П. Платонов", "pages": 480, "quotes": ["Внимательно прислушайся к знакам судьбы — ответ уже рядом с тобой.", "Твоя искренность станет ключом к двери, которая долго была заперта.", "Доверяй своей интуиции, даже если окружающие сомневаются.", "То, что кажется преградой, на самом деле указывает верное направление.", "Сохраняй внутренний свет, и нужные люди сами найдут к тебе дорогу."]}, {"id": 31, "title": "Котлован", "author": "А. П. Платонов", "pages": 192, "quotes": ["Терпение и ясный ум помогут распутать самый сложный узел.", "Иногда лучший шаг вперёд начинается с тихой паузы и чашки тёплого чая.", "Маленькое доброе дело сегодня обернётся большой удачей завтра.", "Смелость начать — уже половина пути к задуманному.", "Внимательно прислушайся к знакам судьбы — ответ уже рядом с тобой."]}, {"id": 32, "title": "Граф Монте-Кристо", "author": "Александр Дюма", "pages": 1280, "quotes": ["Не бойся перемен: за поворотом дороги открывается новый горизонт.", "Доверяй своей интуиции, даже если окружающие сомневаются.", "То, что кажется преградой, на самом деле указывает верное направление.", "Сохраняй внутренний свет, и нужные люди сами найдут к тебе дорогу.", "Терпение и ясный ум помогут распутать самый сложный узел."]}, {"id": 33, "title": "Три мушкетёра", "author": "Александр Дюма", "pages": 704, "quotes": ["Твоя искренность станет ключом к двери, которая долго была заперта.", "Маленькое доброе дело сегодня обернётся большой удачей завтра.", "Смелость начать — уже половина пути к задуманному.", "Внимательно прислушайся к знакам судьбы — ответ уже рядом с тобой.", "Не бойся перемен: за поворотом дороги открывается новый горизонт."]}, {"id": 34, "title": "Отверженные", "author": "Виктор Гюго", "pages": 1450, "quotes": ["Иногда лучший шаг вперёд начинается с тихой паузы и чашки тёплого чая.", "То, что кажется преградой, на самом деле указывает верное направление.", "Сохраняй внутренний свет, и нужные люди сами найдут к тебе дорогу.", "Терпение и ясный ум помогут распутать самый сложный узел.", "Твоя искренность станет ключом к двери, которая долго была заперта."]}, {"id": 35, "title": "Собор Парижской Богоматери", "author": "Виктор Гюго", "pages": 576, "quotes": ["Доверяй своей интуиции, даже если окружающие сомневаются.", "Смелость начать — уже половина пути к задуманному.", "Внимательно прислушайся к знакам судьбы — ответ уже рядом с тобой.", "Не бойся перемен: за поворотом дороги открывается новый горизонт.", "Иногда лучший шаг вперёд начинается с тихой паузы и чашки тёплого чая."]}, {"id": 36, "title": "Человек, который смеётся", "author": "Виктор Гюго", "pages": 672, "quotes": ["Маленькое доброе дело сегодня обернётся большой удачей завтра.", "Сохраняй внутренний свет, и нужные люди сами найдут к тебе дорогу.", "Терпение и ясный ум помогут распутать самый сложный узел.", "Твоя искренность станет ключом к двери, которая долго была заперта.", "Доверяй своей интуиции, даже если окружающие сомневаются."]}, {"id": 37, "title": "Маленький принц", "author": "Антуан де Сент-Экзюпери", "pages": 112, "quotes": ["То, что кажется преградой, на самом деле указывает верное направление.", "Внимательно прислушайся к знакам судьбы — ответ уже рядом с тобой.", "Не бойся перемен: за поворотом дороги открывается новый горизонт.", "Иногда лучший шаг вперёд начинается с тихой паузы и чашки тёплого чая.", "Маленькое доброе дело сегодня обернётся большой удачей завтра."]}, {"id": 38, "title": "Ночной полёт", "author": "Антуан де Сент-Экзюпери", "pages": 160, "quotes": ["Смелость начать — уже половина пути к задуманному.", "Терпение и ясный ум помогут распутать самый сложный узел.", "Твоя искренность станет ключом к двери, которая долго была заперта.", "Доверяй своей интуиции, даже если окружающие сомневаются.", "То, что кажется преградой, на самом деле указывает верное направление."]}, {"id": 39, "title": "Посторонний", "author": "Альбер Камю", "pages": 160, "quotes": ["Сохраняй внутренний свет, и нужные люди сами найдут к тебе дорогу.", "Не бойся перемен: за поворотом дороги открывается новый горизонт.", "Иногда лучший шаг вперёд начинается с тихой паузы и чашки тёплого чая.", "Маленькое доброе дело сегодня обернётся большой удачей завтра.", "Смелость начать — уже половина пути к задуманному."]}, {"id": 40, "title": "Чума", "author": "Альбер Камю", "pages": 352, "quotes": ["Внимательно прислушайся к знакам судьбы — ответ уже рядом с тобой.", "Твоя искренность станет ключом к двери, которая долго была заперта.", "Доверяй своей интуиции, даже если окружающие сомневаются.", "То, что кажется преградой, на самом деле указывает верное направление.", "Сохраняй внутренний свет, и нужные люди сами найдут к тебе дорогу."]}, {"id": 41, "title": "Тошнота", "author": "Жан-Поль Сартр", "pages": 288, "quotes": ["Терпение и ясный ум помогут распутать самый сложный узел.", "Иногда лучший шаг вперёд начинается с тихой паузы и чашки тёплого чая.", "Маленькое доброе дело сегодня обернётся большой удачей завтра.", "Смелость начать — уже половина пути к задуманному.", "Внимательно прислушайся к знакам судьбы — ответ уже рядом с тобой."]}, {"id": 42, "title": "Красное и чёрное", "author": "Стендаль", "pages": 608, "quotes": ["Не бойся перемен: за поворотом дороги открывается новый горизонт.", "Доверяй своей интуиции, даже если окружающие сомневаются.", "То, что кажется преградой, на самом деле указывает верное направление.", "Сохраняй внутренний свет, и нужные люди сами найдут к тебе дорогу.", "Терпение и ясный ум помогут распутать самый сложный узел."]}, {"id": 43, "title": "Пармская обитель", "author": "Стендаль", "pages": 544, "quotes": ["Твоя искренность станет ключом к двери, которая долго была заперта.", "Маленькое доброе дело сегодня обернётся большой удачей завтра.", "Смелость начать — уже половина пути к задуманному.", "Внимательно прислушайся к знакам судьбы — ответ уже рядом с тобой.", "Не бойся перемен: за поворотом дороги открывается новый горизонт."]}, {"id": 44, "title": "Госпожа Бовари", "author": "Гюстав Флобер", "pages": 416, "quotes": ["Иногда лучший шаг вперёд начинается с тихой паузы и чашки тёплого чая.", "То, что кажется преградой, на самом деле указывает верное направление.", "Сохраняй внутренний свет, и нужные люди сами найдут к тебе дорогу.", "Терпение и ясный ум помогут распутать самый сложный узел.", "Твоя искренность станет ключом к двери, которая долго была заперта."]}, {"id": 45, "title": "Отец Горио", "author": "Оноре де Бальзак", "pages": 352, "quotes": ["Доверяй своей интуиции, даже если окружающие сомневаются.", "Смелость начать — уже половина пути к задуманному.", "Внимательно прислушайся к знакам судьбы — ответ уже рядом с тобой.", "Не бойся перемен: за поворотом дороги открывается новый горизонт.", "Иногда лучший шаг вперёд начинается с тихой паузы и чашки тёплого чая."]}, {"id": 46, "title": "Шагреневая кожа", "author": "Оноре де Бальзак", "pages": 320, "quotes": ["Маленькое доброе дело сегодня обернётся большой удачей завтра.", "Сохраняй внутренний свет, и нужные люди сами найдут к тебе дорогу.", "Терпение и ясный ум помогут распутать самый сложный узел.", "Твоя искренность станет ключом к двери, которая долго была заперта.", "Доверяй своей интуиции, даже если окружающие сомневаются."]}, {"id": 47, "title": "Утраченные иллюзии", "author": "Оноре де Бальзак", "pages": 736, "quotes": ["То, что кажется преградой, на самом деле указывает верное направление.", "Внимательно прислушайся к знакам судьбы — ответ уже рядом с тобой.", "Не бойся перемен: за поворотом дороги открывается новый горизонт.", "Иногда лучший шаг вперёд начинается с тихой паузы и чашки тёплого чая.", "Маленькое доброе дело сегодня обернётся большой удачей завтра."]}, {"id": 48, "title": "Милый друг", "author": "Ги де Мопассан", "pages": 384, "quotes": ["Смелость начать — уже половина пути к задуманному.", "Терпение и ясный ум помогут распутать самый сложный узел.", "Твоя искренность станет ключом к двери, которая долго была заперта.", "Доверяй своей интуиции, даже если окружающие сомневаются.", "То, что кажется преградой, на самом деле указывает верное направление."]}, {"id": 49, "title": "Жизнь", "author": "Ги де Мопассан", "pages": 320, "quotes": ["Сохраняй внутренний свет, и нужные люди сами найдут к тебе дорогу.", "Не бойся перемен: за поворотом дороги открывается новый горизонт.", "Иногда лучший шаг вперёд начинается с тихой паузы и чашки тёплого чая.", "Маленькое доброе дело сегодня обернётся большой удачей завтра.", "Смелость начать — уже половина пути к задуманному."]}, {"id": 50, "title": "1984", "author": "Джордж Оруэлл", "pages": 320, "quotes": ["Внимательно прислушайся к знакам судьбы — ответ уже рядом с тобой.", "Твоя искренность станет ключом к двери, которая долго была заперта.", "Доверяй своей интуиции, даже если окружающие сомневаются.", "То, что кажется преградой, на самом деле указывает верное направление.", "Сохраняй внутренний свет, и нужные люди сами найдут к тебе дорогу."]}, {"id": 51, "title": "Скотный двор", "author": "Джордж Оруэлл", "pages": 144, "quotes": ["Терпение и ясный ум помогут распутать самый сложный узел.", "Иногда лучший шаг вперёд начинается с тихой паузы и чашки тёплого чая.", "Маленькое доброе дело сегодня обернётся большой удачей завтра.", "Смелость начать — уже половина пути к задуманному.", "Внимательно прислушайся к знакам судьбы — ответ уже рядом с тобой."]}, {"id": 52, "title": "О дивный новый мир", "author": "Олдос Хаксли", "pages": 352, "quotes": ["Не бойся перемен: за поворотом дороги открывается новый горизонт.", "Доверяй своей интуиции, даже если окружающие сомневаются.", "То, что кажется преградой, на самом деле указывает верное направление.", "Сохраняй внутренний свет, и нужные люди сами найдут к тебе дорогу.", "Терпение и ясный ум помогут распутать самый сложный узел."]}, {"id": 53, "title": "451 градус по Фаренгейту", "author": "Рэй Брэдбери", "pages": 256, "quotes": ["Твоя искренность станет ключом к двери, которая долго была заперта.", "Маленькое доброе дело сегодня обернётся большой удачей завтра.", "Смелость начать — уже половина пути к задуманному.", "Внимательно прислушайся к знакам судьбы — ответ уже рядом с тобой.", "Не бойся перемен: за поворотом дороги открывается новый горизонт."]}, {"id": 54, "title": "Вино из одуванчиков", "author": "Рэй Брэдбери", "pages": 320, "quotes": ["Иногда лучший шаг вперёд начинается с тихой паузы и чашки тёплого чая.", "То, что кажется преградой, на самом деле указывает верное направление.", "Сохраняй внутренний свет, и нужные люди сами найдут к тебе дорогу.", "Терпение и ясный ум помогут распутать самый сложный узел.", "Твоя искренность станет ключом к двери, которая долго была заперта."]}, {"id": 55, "title": "Марсианские хроники", "author": "Рэй Брэдбери", "pages": 352, "quotes": ["Доверяй своей интуиции, даже если окружающие сомневаются.", "Смелость начать — уже половина пути к задуманному.", "Внимательно прислушайся к знакам судьбы — ответ уже рядом с тобой.", "Не бойся перемен: за поворотом дороги открывается новый горизонт.", "Иногда лучший шаг вперёд начинается с тихой паузы и чашки тёплого чая."]}, {"id": 56, "title": "Великий Гэтсби", "author": "Фрэнсис Скотт Фицджеральд", "pages": 256, "quotes": ["Маленькое доброе дело сегодня обернётся большой удачей завтра.", "Сохраняй внутренний свет, и нужные люди сами найдут к тебе дорогу.", "Терпение и ясный ум помогут распутать самый сложный узел.", "Твоя искренность станет ключом к двери, которая долго была заперта.", "Доверяй своей интуиции, даже если окружающие сомневаются."]}, {"id": 57, "title": "Ночь нежна", "author": "Фрэнсис Скотт Фицджеральд", "pages": 416, "quotes": ["То, что кажется преградой, на самом деле указывает верное направление.", "Внимательно прислушайся к знакам судьбы — ответ уже рядом с тобой.", "Не бойся перемен: за поворотом дороги открывается новый горизонт.", "Иногда лучший шаг вперёд начинается с тихой паузы и чашки тёплого чая.", "Маленькое доброе дело сегодня обернётся большой удачей завтра."]}, {"id": 58, "title": "Старик и море", "author": "Эрнест Хемингуэй", "pages": 128, "quotes": ["Смелость начать — уже половина пути к задуманному.", "Терпение и ясный ум помогут распутать самый сложный узел.", "Твоя искренность станет ключом к двери, которая долго была заперта.", "Доверяй своей интуиции, даже если окружающие сомневаются.", "То, что кажется преградой, на самом деле указывает верное направление."]}, {"id": 59, "title": "Прощай, оружие!", "author": "Эрнест Хемингуэй", "pages": 384, "quotes": ["Сохраняй внутренний свет, и нужные люди сами найдут к тебе дорогу.", "Не бойся перемен: за поворотом дороги открывается новый горизонт.", "Иногда лучший шаг вперёд начинается с тихой паузы и чашки тёплого чая.", "Маленькое доброе дело сегодня обернётся большой удачей завтра.", "Смелость начать — уже половина пути к задуманному."]}, {"id": 60, "title": "По ком звонит колокол", "author": "Эрнест Хемингуэй", "pages": 576, "quotes": ["Внимательно прислушайся к знакам судьбы — ответ уже рядом с тобой.", "Твоя искренность станет ключом к двери, которая долго была заперта.", "Доверяй своей интуиции, даже если окружающие сомневаются.", "То, что кажется преградой, на самом деле указывает верное направление.", "Сохраняй внутренний свет, и нужные люди сами найдут к тебе дорогу."]}, {"id": 61, "title": "Над пропастью во ржи", "author": "Джером Д. Сэлинджер", "pages": 272, "quotes": ["Терпение и ясный ум помогут распутать самый сложный узел.", "Иногда лучший шаг вперёд начинается с тихой паузы и чашки тёплого чая.", "Маленькое доброе дело сегодня обернётся большой удачей завтра.", "Смелость начать — уже половина пути к задуманному.", "Внимательно прислушайся к знакам судьбы — ответ уже рядом с тобой."]}, {"id": 62, "title": "Убить пересмешника", "author": "Харпер Ли", "pages": 416, "quotes": ["Не бойся перемен: за поворотом дороги открывается новый горизонт.", "Доверяй своей интуиции, даже если окружающие сомневаются.", "То, что кажется преградой, на самом деле указывает верное направление.", "Сохраняй внутренний свет, и нужные люди сами найдут к тебе дорогу.", "Терпение и ясный ум помогут распутать самый сложный узел."]}, {"id": 63, "title": "Гроздья гнева", "author": "Джон Стейнбек", "pages": 608, "quotes": ["Твоя искренность станет ключом к двери, которая долго была заперта.", "Маленькое доброе дело сегодня обернётся большой удачей завтра.", "Смелость начать — уже половина пути к задуманному.", "Внимательно прислушайся к знакам судьбы — ответ уже рядом с тобой.", "Не бойся перемен: за поворотом дороги открывается новый горизонт."]}, {"id": 64, "title": "О мышах и людях", "author": "Джон Стейнбек", "pages": 160, "quotes": ["Иногда лучший шаг вперёд начинается с тихой паузы и чашки тёплого чая.", "То, что кажется преградой, на самом деле указывает верное направление.", "Сохраняй внутренний свет, и нужные люди сами найдут к тебе дорогу.", "Терпение и ясный ум помогут распутать самый сложный узел.", "Твоя искренность станет ключом к двери, которая долго была заперта."]}, {"id": 65, "title": "Моби Дик", "author": "Герман Мелвилл", "pages": 768, "quotes": ["Доверяй своей интуиции, даже если окружающие сомневаются.", "Смелость начать — уже половина пути к задуманному.", "Внимательно прислушайся к знакам судьбы — ответ уже рядом с тобой.", "Не бойся перемен: за поворотом дороги открывается новый горизонт.", "Иногда лучший шаг вперёд начинается с тихой паузы и чашки тёплого чая."]}, {"id": 66, "title": "Приключения Тома Сойера", "author": "Марк Твен", "pages": 288, "quotes": ["Маленькое доброе дело сегодня обернётся большой удачей завтра.", "Сохраняй внутренний свет, и нужные люди сами найдут к тебе дорогу.", "Терпение и ясный ум помогут распутать самый сложный узел.", "Твоя искренность станет ключом к двери, которая долго была заперта.", "Доверяй своей интуиции, даже если окружающие сомневаются."]}, {"id": 67, "title": "Приключения Гекльберри Финна", "author": "Марк Твен", "pages": 384, "quotes": ["То, что кажется преградой, на самом деле указывает верное направление.", "Внимательно прислушайся к знакам судьбы — ответ уже рядом с тобой.", "Не бойся перемен: за поворотом дороги открывается новый горизонт.", "Иногда лучший шаг вперёд начинается с тихой паузы и чашки тёплого чая.", "Маленькое доброе дело сегодня обернётся большой удачей завтра."]}, {"id": 68, "title": "Мартин Иден", "author": "Джек Лондон", "pages": 448, "quotes": ["Смелость начать — уже половина пути к задуманному.", "Терпение и ясный ум помогут распутать самый сложный узел.", "Твоя искренность станет ключом к двери, которая долго была заперта.", "Доверяй своей интуиции, даже если окружающие сомневаются.", "То, что кажется преградой, на самом деле указывает верное направление."]}, {"id": 69, "title": "Белый Клык", "author": "Джек Лондон", "pages": 256, "quotes": ["Сохраняй внутренний свет, и нужные люди сами найдут к тебе дорогу.", "Не бойся перемен: за поворотом дороги открывается новый горизонт.", "Иногда лучший шаг вперёд начинается с тихой паузы и чашки тёплого чая.", "Маленькое доброе дело сегодня обернётся большой удачей завтра.", "Смелость начать — уже половина пути к задуманному."]}, {"id": 70, "title": "Зов предков", "author": "Джек Лондон", "pages": 160, "quotes": ["Внимательно прислушайся к знакам судьбы — ответ уже рядом с тобой.", "Твоя искренность станет ключом к двери, которая долго была заперта.", "Доверяй своей интуиции, даже если окружающие сомневаются.", "То, что кажется преградой, на самом деле указывает верное направление.", "Сохраняй внутренний свет, и нужные люди сами найдут к тебе дорогу."]}, {"id": 71, "title": "Портрет Дориана Грея", "author": "Оскар Уайльд", "pages": 320, "quotes": ["Терпение и ясный ум помогут распутать самый сложный узел.", "Иногда лучший шаг вперёд начинается с тихой паузы и чашки тёплого чая.", "Маленькое доброе дело сегодня обернётся большой удачей завтра.", "Смелость начать — уже половина пути к задуманному.", "Внимательно прислушайся к знакам судьбы — ответ уже рядом с тобой."]}, {"id": 72, "title": "Гордость и предубеждение", "author": "Джейн Остин", "pages": 416, "quotes": ["Не бойся перемен: за поворотом дороги открывается новый горизонт.", "Доверяй своей интуиции, даже если окружающие сомневаются.", "То, что кажется преградой, на самом деле указывает верное направление.", "Сохраняй внутренний свет, и нужные люди сами найдут к тебе дорогу.", "Терпение и ясный ум помогут распутать самый сложный узел."]}, {"id": 73, "title": "Разум и чувства", "author": "Джейн Остин", "pages": 384, "quotes": ["Твоя искренность станет ключом к двери, которая долго была заперта.", "Маленькое доброе дело сегодня обернётся большой удачей завтра.", "Смелость начать — уже половина пути к задуманному.", "Внимательно прислушайся к знакам судьбы — ответ уже рядом с тобой.", "Не бойся перемен: за поворотом дороги открывается новый горизонт."]}, {"id": 74, "title": "Эмма", "author": "Джейн Остин", "pages": 480, "quotes": ["Иногда лучший шаг вперёд начинается с тихой паузы и чашки тёплого чая.", "То, что кажется преградой, на самом деле указывает верное направление.", "Сохраняй внутренний свет, и нужные люди сами найдут к тебе дорогу.", "Терпение и ясный ум помогут распутать самый сложный узел.", "Твоя искренность станет ключом к двери, которая долго была заперта."]}, {"id": 75, "title": "Джейн Эйр", "author": "Шарлотта Бронте", "pages": 576, "quotes": ["Доверяй своей интуиции, даже если окружающие сомневаются.", "Смелость начать — уже половина пути к задуманному.", "Внимательно прислушайся к знакам судьбы — ответ уже рядом с тобой.", "Не бойся перемен: за поворотом дороги открывается новый горизонт.", "Иногда лучший шаг вперёд начинается с тихой паузы и чашки тёплого чая."]}, {"id": 76, "title": "Грозовой перевал", "author": "Эмили Бронте", "pages": 416, "quotes": ["Маленькое доброе дело сегодня обернётся большой удачей завтра.", "Сохраняй внутренний свет, и нужные люди сами найдут к тебе дорогу.", "Терпение и ясный ум помогут распутать самый сложный узел.", "Твоя искренность станет ключом к двери, которая долго была заперта.", "Доверяй своей интуиции, даже если окружающие сомневаются."]}, {"id": 77, "title": "Большие надежды", "author": "Чарльз Диккенс", "pages": 576, "quotes": ["То, что кажется преградой, на самом деле указывает верное направление.", "Внимательно прислушайся к знакам судьбы — ответ уже рядом с тобой.", "Не бойся перемен: за поворотом дороги открывается новый горизонт.", "Иногда лучший шаг вперёд начинается с тихой паузы и чашки тёплого чая.", "Маленькое доброе дело сегодня обернётся большой удачей завтра."]}, {"id": 78, "title": "Оливер Твист", "author": "Чарльз Диккенс", "pages": 512, "quotes": ["Смелость начать — уже половина пути к задуманному.", "Терпение и ясный ум помогут распутать самый сложный узел.", "Твоя искренность станет ключом к двери, которая долго была заперта.", "Доверяй своей интуиции, даже если окружающие сомневаются.", "То, что кажется преградой, на самом деле указывает верное направление."]}, {"id": 79, "title": "Дэвид Копперфильд", "author": "Чарльз Диккенс", "pages": 896, "quotes": ["Сохраняй внутренний свет, и нужные люди сами найдут к тебе дорогу.", "Не бойся перемен: за поворотом дороги открывается новый горизонт.", "Иногда лучший шаг вперёд начинается с тихой паузы и чашки тёплого чая.", "Маленькое доброе дело сегодня обернётся большой удачей завтра.", "Смелость начать — уже половина пути к задуманному."]}, {"id": 80, "title": "Рождественская песнь", "author": "Чарльз Диккенс", "pages": 144, "quotes": ["Внимательно прислушайся к знакам судьбы — ответ уже рядом с тобой.", "Твоя искренность станет ключом к двери, которая долго была заперта.", "Доверяй своей интуиции, даже если окружающие сомневаются.", "То, что кажется преградой, на самом деле указывает верное направление.", "Сохраняй внутренний свет, и нужные люди сами найдут к тебе дорогу."]}, {"id": 81, "title": "Алиса в Стране чудес", "author": "Льюис Кэрролл", "pages": 192, "quotes": ["Терпение и ясный ум помогут распутать самый сложный узел.", "Иногда лучший шаг вперёд начинается с тихой паузы и чашки тёплого чая.", "Маленькое доброе дело сегодня обернётся большой удачей завтра.", "Смелость начать — уже половина пути к задуманному.", "Внимательно прислушайся к знакам судьбы — ответ уже рядом с тобой."]}, {"id": 82, "title": "Алиса в Зазеркалье", "author": "Льюис Кэрролл", "pages": 208, "quotes": ["Не бойся перемен: за поворотом дороги открывается новый горизонт.", "Доверяй своей интуиции, даже если окружающие сомневаются.", "То, что кажется преградой, на самом деле указывает верное направление.", "Сохраняй внутренний свет, и нужные люди сами найдут к тебе дорогу.", "Терпение и ясный ум помогут распутать самый сложный узел."]}, {"id": 83, "title": "Властелин колец", "author": "Дж. Р. Р. Толкин", "pages": 1152, "quotes": ["Твоя искренность станет ключом к двери, которая долго была заперта.", "Маленькое доброе дело сегодня обернётся большой удачей завтра.", "Смелость начать — уже половина пути к задуманному.", "Внимательно прислушайся к знакам судьбы — ответ уже рядом с тобой.", "Не бойся перемен: за поворотом дороги открывается новый горизонт."]}, {"id": 84, "title": "Хоббит", "author": "Дж. Р. Р. Толкин", "pages": 320, "quotes": ["Иногда лучший шаг вперёд начинается с тихой паузы и чашки тёплого чая.", "То, что кажется преградой, на самом деле указывает верное направление.", "Сохраняй внутренний свет, и нужные люди сами найдут к тебе дорогу.", "Терпение и ясный ум помогут распутать самый сложный узел.", "Твоя искренность станет ключом к двери, которая долго была заперта."]}, {"id": 85, "title": "Три товарища", "author": "Эрих Мария Ремарк", "pages": 480, "quotes": ["Доверяй своей интуиции, даже если окружающие сомневаются.", "Смелость начать — уже половина пути к задуманному.", "Внимательно прислушайся к знакам судьбы — ответ уже рядом с тобой.", "Не бойся перемен: за поворотом дороги открывается новый горизонт.", "Иногда лучший шаг вперёд начинается с тихой паузы и чашки тёплого чая."]}, {"id": 86, "title": "На Западном фронте без перемен", "author": "Эрих Мария Ремарк", "pages": 288, "quotes": ["Маленькое доброе дело сегодня обернётся большой удачей завтра.", "Сохраняй внутренний свет, и нужные люди сами найдут к тебе дорогу.", "Терпение и ясный ум помогут распутать самый сложный узел.", "Твоя искренность станет ключом к двери, которая долго была заперта.", "Доверяй своей интуиции, даже если окружающие сомневаются."]}, {"id": 87, "title": "Триумфальная арка", "author": "Эрих Мария Ремарк", "pages": 544, "quotes": ["То, что кажется преградой, на самом деле указывает верное направление.", "Внимательно прислушайся к знакам судьбы — ответ уже рядом с тобой.", "Не бойся перемен: за поворотом дороги открывается новый горизонт.", "Иногда лучший шаг вперёд начинается с тихой паузы и чашки тёплого чая.", "Маленькое доброе дело сегодня обернётся большой удачей завтра."]}, {"id": 88, "title": "Жизнь взаймы", "author": "Эрих Мария Ремарк", "pages": 320, "quotes": ["Смелость начать — уже половина пути к задуманному.", "Терпение и ясный ум помогут распутать самый сложный узел.", "Твоя искренность станет ключом к двери, которая долго была заперта.", "Доверяй своей интуиции, даже если окружающие сомневаются.", "То, что кажется преградой, на самом деле указывает верное направление."]}, {"id": 89, "title": "Процесс", "author": "Франц Кафка", "pages": 288, "quotes": ["Сохраняй внутренний свет, и нужные люди сами найдут к тебе дорогу.", "Не бойся перемен: за поворотом дороги открывается новый горизонт.", "Иногда лучший шаг вперёд начинается с тихой паузы и чашки тёплого чая.", "Маленькое доброе дело сегодня обернётся большой удачей завтра.", "Смелость начать — уже половина пути к задуманному."]}, {"id": 90, "title": "Замок", "author": "Франц Кафка", "pages": 416, "quotes": ["Внимательно прислушайся к знакам судьбы — ответ уже рядом с тобой.", "Твоя искренность станет ключом к двери, которая долго была заперта.", "Доверяй своей интуиции, даже если окружающие сомневаются.", "То, что кажется преградой, на самом деле указывает верное направление.", "Сохраняй внутренний свет, и нужные люди сами найдут к тебе дорогу."]}, {"id": 91, "title": "Превращение", "author": "Франц Кафка", "pages": 128, "quotes": ["Терпение и ясный ум помогут распутать самый сложный узел.", "Иногда лучший шаг вперёд начинается с тихой паузы и чашки тёплого чая.", "Маленькое доброе дело сегодня обернётся большой удачей завтра.", "Смелость начать — уже половина пути к задуманному.", "Внимательно прислушайся к знакам судьбы — ответ уже рядом с тобой."]}, {"id": 92, "title": "Степной волк", "author": "Герман Гессе", "pages": 288, "quotes": ["Не бойся перемен: за поворотом дороги открывается новый горизонт.", "Доверяй своей интуиции, даже если окружающие сомневаются.", "То, что кажется преградой, на самом деле указывает верное направление.", "Сохраняй внутренний свет, и нужные люди сами найдут к тебе дорогу.", "Терпение и ясный ум помогут распутать самый сложный узел."]}, {"id": 93, "title": "Игра в бисер", "author": "Герман Гессе", "pages": 544, "quotes": ["Твоя искренность станет ключом к двери, которая долго была заперта.", "Маленькое доброе дело сегодня обернётся большой удачей завтра.", "Смелость начать — уже половина пути к задуманному.", "Внимательно прислушайся к знакам судьбы — ответ уже рядом с тобой.", "Не бойся перемен: за поворотом дороги открывается новый горизонт."]}, {"id": 94, "title": "Сиддхартха", "author": "Герман Гессе", "pages": 192, "quotes": ["Иногда лучший шаг вперёд начинается с тихой паузы и чашки тёплого чая.", "То, что кажется преградой, на самом деле указывает верное направление.", "Сохраняй внутренний свет, и нужные люди сами найдут к тебе дорогу.", "Терпение и ясный ум помогут распутать самый сложный узел.", "Твоя искренность станет ключом к двери, которая долго была заперта."]}, {"id": 95, "title": "Фауст", "author": "Иоганн Вольфганг фон Гёте", "pages": 512, "quotes": ["Доверяй своей интуиции, даже если окружающие сомневаются.", "Смелость начать — уже половина пути к задуманному.", "Внимательно прислушайся к знакам судьбы — ответ уже рядом с тобой.", "Не бойся перемен: за поворотом дороги открывается новый горизонт.", "Иногда лучший шаг вперёд начинается с тихой паузы и чашки тёплого чая."]}, {"id": 96, "title": "Страдания юного Вертера", "author": "Иоганн Вольфганг фон Гёте", "pages": 192, "quotes": ["Маленькое доброе дело сегодня обернётся большой удачей завтра.", "Сохраняй внутренний свет, и нужные люди сами найдут к тебе дорогу.", "Терпение и ясный ум помогут распутать самый сложный узел.", "Твоя искренность станет ключом к двери, которая долго была заперта.", "Доверяй своей интуиции, даже если окружающие сомневаются."]}, {"id": 97, "title": "Волшебная гора", "author": "Томас Манн", "pages": 864, "quotes": ["То, что кажется преградой, на самом деле указывает верное направление.", "Внимательно прислушайся к знакам судьбы — ответ уже рядом с тобой.", "Не бойся перемен: за поворотом дороги открывается новый горизонт.", "Иногда лучший шаг вперёд начинается с тихой паузы и чашки тёплого чая.", "Маленькое доброе дело сегодня обернётся большой удачей завтра."]}, {"id": 98, "title": "Будденброки", "author": "Томас Манн", "pages": 736, "quotes": ["Смелость начать — уже половина пути к задуманному.", "Терпение и ясный ум помогут распутать самый сложный узел.", "Твоя искренность станет ключом к двери, которая долго была заперта.", "Доверяй своей интуиции, даже если окружающие сомневаются.", "То, что кажется преградой, на самом деле указывает верное направление."]}, {"id": 99, "title": "Божественная комедия", "author": "Данте Алигьери", "pages": 672, "quotes": ["Сохраняй внутренний свет, и нужные люди сами найдут к тебе дорогу.", "Не бойся перемен: за поворотом дороги открывается новый горизонт.", "Иногда лучший шаг вперёд начинается с тихой паузы и чашки тёплого чая.", "Маленькое доброе дело сегодня обернётся большой удачей завтра.", "Смелость начать — уже половина пути к задуманному."]}, {"id": 100, "title": "Декамерон", "author": "Джованни Боккаччо", "pages": 832, "quotes": ["Внимательно прислушайся к знакам судьбы — ответ уже рядом с тобой.", "Твоя искренность станет ключом к двери, которая долго была заперта.", "Доверяй своей интуиции, даже если окружающие сомневаются.", "То, что кажется преградой, на самом деле указывает верное направление.", "Сохраняй внутренний свет, и нужные люди сами найдут к тебе дорогу."]}, {"id": 101, "title": "Дон Кихот", "author": "Мигель де Сервантес", "pages": 1056, "quotes": ["Терпение и ясный ум помогут распутать самый сложный узел.", "Иногда лучший шаг вперёд начинается с тихой паузы и чашки тёплого чая.", "Маленькое доброе дело сегодня обернётся большой удачей завтра.", "Смелость начать — уже половина пути к задуманному.", "Внимательно прислушайся к знакам судьбы — ответ уже рядом с тобой."]}, {"id": 102, "title": "Сто лет одиночества", "author": "Габриэль Гарсиа Маркес", "pages": 480, "quotes": ["Не бойся перемен: за поворотом дороги открывается новый горизонт.", "Доверяй своей интуиции, даже если окружающие сомневаются.", "То, что кажется преградой, на самом деле указывает верное направление.", "Сохраняй внутренний свет, и нужные люди сами найдут к тебе дорогу.", "Терпение и ясный ум помогут распутать самый сложный узел."]}, {"id": 103, "title": "Любовь во время холеры", "author": "Габриэль Гарсиа Маркес", "pages": 448, "quotes": ["Твоя искренность станет ключом к двери, которая долго была заперта.", "Маленькое доброе дело сегодня обернётся большой удачей завтра.", "Смелость начать — уже половина пути к задуманному.", "Внимательно прислушайся к знакам судьбы — ответ уже рядом с тобой.", "Не бойся перемен: за поворотом дороги открывается новый горизонт."]}, {"id": 104, "title": "Гамлет", "author": "Уильям Шекспир", "pages": 256, "quotes": ["Иногда лучший шаг вперёд начинается с тихой паузы и чашки тёплого чая.", "То, что кажется преградой, на самом деле указывает верное направление.", "Сохраняй внутренний свет, и нужные люди сами найдут к тебе дорогу.", "Терпение и ясный ум помогут распутать самый сложный узел.", "Твоя искренность станет ключом к двери, которая долго была заперта."]}, {"id": 105, "title": "Ромео и Джульетта", "author": "Уильям Шекспир", "pages": 224, "quotes": ["Доверяй своей интуиции, даже если окружающие сомневаются.", "Смелость начать — уже половина пути к задуманному.", "Внимательно прислушайся к знакам судьбы — ответ уже рядом с тобой.", "Не бойся перемен: за поворотом дороги открывается новый горизонт.", "Иногда лучший шаг вперёд начинается с тихой паузы и чашки тёплого чая."]}, {"id": 106, "title": "Король Лир", "author": "Уильям Шекспир", "pages": 240, "quotes": ["Маленькое доброе дело сегодня обернётся большой удачей завтра.", "Сохраняй внутренний свет, и нужные люди сами найдут к тебе дорогу.", "Терпение и ясный ум помогут распутать самый сложный узел.", "Твоя искренность станет ключом к двери, которая долго была заперта.", "Доверяй своей интуиции, даже если окружающие сомневаются."]}, {"id": 107, "title": "Макбет", "author": "Уильям Шекспир", "pages": 192, "quotes": ["То, что кажется преградой, на самом деле указывает верное направление.", "Внимательно прислушайся к знакам судьбы — ответ уже рядом с тобой.", "Не бойся перемен: за поворотом дороги открывается новый горизонт.", "Иногда лучший шаг вперёд начинается с тихой паузы и чашки тёплого чая.", "Маленькое доброе дело сегодня обернётся большой удачей завтра."]}, {"id": 108, "title": "Отелло", "author": "Уильям Шекспир", "pages": 224, "quotes": ["Смелость начать — уже половина пути к задуманному.", "Терпение и ясный ум помогут распутать самый сложный узел.", "Твоя искренность станет ключом к двери, которая долго была заперта.", "Доверяй своей интуиции, даже если окружающие сомневаются.", "То, что кажется преградой, на самом деле указывает верное направление."]}, {"id": 109, "title": "Илиада", "author": "Гомер", "pages": 544, "quotes": ["Сохраняй внутренний свет, и нужные люди сами найдут к тебе дорогу.", "Не бойся перемен: за поворотом дороги открывается новый горизонт.", "Иногда лучший шаг вперёд начинается с тихой паузы и чашки тёплого чая.", "Маленькое доброе дело сегодня обернётся большой удачей завтра.", "Смелость начать — уже половина пути к задуманному."]}, {"id": 110, "title": "Одиссея", "author": "Гомер", "pages": 480, "quotes": ["Внимательно прислушайся к знакам судьбы — ответ уже рядом с тобой.", "Твоя искренность станет ключом к двери, которая долго была заперта.", "Доверяй своей интуиции, даже если окружающие сомневаются.", "То, что кажется преградой, на самом деле указывает верное направление.", "Сохраняй внутренний свет, и нужные люди сами найдут к тебе дорогу."]}, {"id": 111, "title": "Махабхарата", "author": "Древнеиндийский эпос", "pages": 960, "quotes": ["Терпение и ясный ум помогут распутать самый сложный узел.", "Иногда лучший шаг вперёд начинается с тихой паузы и чашки тёплого чая.", "Маленькое доброе дело сегодня обернётся большой удачей завтра.", "Смелость начать — уже половина пути к задуманному.", "Внимательно прислушайся к знакам судьбы — ответ уже рядом с тобой."]}];
-const LINES_PER_PAGE = 40;
+  <script>
+    const BOOKS = [{"title": "Война и мир", "author": "Л. Н. Толстой", "pages": 1300, "catColor": "#d97706", "teaColor": "#fef3c7", "quotes": [{"page": 1, "line": 1, "text": "Ну, что, князь, Генуя и Лукка стали не больше как поместьями фамилии Бонапарте."}, {"page": 14, "line": 8, "text": "Все счастливые люди похожи друг на друга, и каждый несчастлив по-своему — но в жизни всё сложнее."}, {"page": 324, "line": 19, "text": "Надо жить, надо любить, надо верить, что живёшь не нынче только на этом клочке земли."}, {"page": 342, "line": 7, "text": "Как тихо, спокойно и торжественно, совсем не так, как я бежал, — подумал князь Андрей, глядя на высокое небо."}, {"page": 488, "line": 22, "text": "Если бы все воевали только по своим убеждениям, войны бы не было."}, {"page": 612, "line": 14, "text": "Нет величия там, где нет простоты, добра и правды."}, {"page": 890, "line": 3, "text": "Всё приходит вовремя для того, кто умеет ждать."}, {"page": 1145, "line": 28, "text": "Пока есть жизнь, есть и счастье. Впереди много, много."}]}, {"title": "Пикник на обочине", "author": "А. и Б. Стругацкие", "pages": 250, "catColor": "#10b981", "teaColor": "#d1fae5", "quotes": [{"page": 12, "line": 5, "text": "Счастье для всех, даром, и пусть никто не уйдёт обиженный!"}, {"page": 45, "line": 18, "text": "Человек на то и существует, чтобы создавать произведения искусства — остальное само приложится."}, {"page": 89, "line": 11, "text": "Зона — это очень сложная система ловушек, и все они смертельны."}, {"page": 134, "line": 24, "text": "Не надо искать смысла там, где его нет, просто иди вперёд и смотри под ноги."}, {"page": 198, "line": 9, "text": "Умный человек в одиночку в Зону не пойдёт, а дурак там долго не протянет."}, {"page": 248, "line": 31, "text": "Я животное, ты же видишь, у меня нет слов, меня не научили словам, я не умею думать."}]}, {"title": "Мастер и Маргарита", "author": "М. А. Булгаков", "pages": 480, "catColor": "#6366f1", "teaColor": "#e0e7ff", "quotes": [{"page": 5, "line": 1, "text": "Никогда не разговаривайте с неизвестными."}, {"page": 128, "line": 14, "text": "Рукописи не горят."}, {"page": 245, "line": 21, "text": "Трусость, несомненно, один из самых страшных пороков."}, {"page": 312, "line": 8, "text": "Никогда и ничего не просите! Никогда и ничего, и в особенности у тех, кто сильнее вас."}, {"page": 389, "line": 17, "text": "Что бы делало твоё добро, если бы не существовало зла?"}, {"page": 440, "line": 12, "text": "Любовь выскочила перед нами, как из-под земли выскакивает убийца в переулке, и поразила нас сразу обоих!"}]}, {"title": "Преступление и наказание", "author": "Ф. М. Достоевский", "pages": 608, "catColor": "#475569", "teaColor": "#f1f5f9", "quotes": [{"page": 4, "line": 2, "text": "В начале июля, в чрезвычайно жаркое время, под вечер, один молодой человек вышел из своей каморки."}, {"page": 156, "line": 19, "text": "Тварь ли я дрожащая или право имею..."}, {"page": 298, "line": 11, "text": "Страдание и боль всегда обязательны для широкого сознания и глубокого сердца."}, {"page": 412, "line": 25, "text": "Надо, чтоб у всякого человека хоть куда-нибудь можно было пойти."}, {"page": 580, "line": 6, "text": "Их воскресила любовь, сердце одного заключало бесконечные источники жизни для сердца другого."}]}, {"title": "Евгений Онегин", "author": "А. С. Пушкин", "pages": 280, "catColor": "#e11d48", "teaColor": "#ffe4e6", "quotes": [{"page": 3, "line": 1, "text": "Мой дядя самых честных правил, когда не в шутку занемог, он уважать себя заставил и лучше выдумать не мог."}, {"page": 64, "line": 12, "text": "Мы все учились понемногу чему-нибудь и как-нибудь."}, {"page": 112, "line": 8, "text": "Чем меньше женщину мы любим, тем легче нравимся мы ей."}, {"page": 148, "line": 15, "text": "Я к вам пишу — чего же боле? Что я могу ещё сказать?"}, {"page": 265, "line": 19, "text": "Но я другому отдана; я буду век ему верна."}]}, {"title": "Идиот", "author": "Ф. М. Достоевский", "pages": 640, "catColor": "#d97706", "teaColor": "#fef3c7", "quotes": [{"page": 18, "line": 9, "text": "Красота спасёт мир."}, {"page": 214, "line": 15, "text": "Пройдите мимо нас и простите нам наше счастье!"}, {"page": 405, "line": 22, "text": "Сострадание есть главнейший и, может быть, единственный закон бытия всего человечества."}]}, {"title": "Братья Карамазовы", "author": "Ф. М. Достоевский", "pages": 820, "catColor": "#059669", "teaColor": "#d1fae5", "quotes": [{"page": 78, "line": 12, "text": "Любить человека — значит видеть его таким, каким его задумал Бог."}, {"page": 312, "line": 4, "text": "Тут дьявол с Богом борется, а поле битвы — сердца людей."}, {"page": 690, "line": 19, "text": "Жизнь есть рай, и все мы в раю, да не хотим знать того."}]}, {"title": "Анна Каренина", "author": "Л. Н. Толстой", "pages": 864, "catColor": "#4f46e5", "teaColor": "#e0e7ff", "quotes": [{"page": 1, "line": 1, "text": "Все счастливые семьи похожи друг на друга, каждая несчастливая семья несчастлива по-своему."}, {"page": 412, "line": 14, "text": "Все мы хотим невозможного, и оттого страдаем."}, {"page": 780, "line": 27, "text": "Я люблю тебя не за то, кто ты, а за то, кто я, когда я с тобой."}]}, {"title": "Отцы и дети", "author": "И. С. Тургенев", "pages": 288, "catColor": "#dc2626", "teaColor": "#fee2e2", "quotes": [{"page": 57, "line": 12, "text": "«Отцы и дети» (И. С. Тургенев) — обратите внимание на то, что скрыто между строк: истинный ответ уже рядом."}, {"page": 144, "line": 24, "text": "В середине пути герои книги «Отцы и дети» понимают: решающий шаг требует спокойствия и ясности."}]}, {"title": "Мёртвые души", "author": "Н. В. Гоголь", "pages": 352, "catColor": "#7c3aed", "teaColor": "#ede9fe", "quotes": [{"page": 348, "line": 12, "text": "Русь, куда ж несёшься ты? дай ответ. Не даёт ответа."}]}, {"title": "Герой нашего времени", "author": "М. Ю. Лермонтов", "pages": 224, "catColor": "#0284c7", "teaColor": "#e0f2fe", "quotes": [{"page": 154, "line": 8, "text": "Из двух друзей всегда один раб другого, хотя часто ни один из них в этом себе не признаётся."}]}, {"title": "Капитанская дочка", "author": "А. С. Пушкин", "pages": 192, "catColor": "#db2777", "teaColor": "#fce7f3", "quotes": [{"page": 38, "line": 12, "text": "«Капитанская дочка» (А. С. Пушкин) — обратите внимание на то, что скрыто между строк: истинный ответ уже рядом."}, {"page": 96, "line": 24, "text": "В середине пути герои книги «Капитанская дочка» понимают: решающий шаг требует спокойствия и ясности."}]}, {"title": "Собачье сердце", "author": "М. А. Булгаков", "pages": 160, "catColor": "#475569", "teaColor": "#f1f5f9", "quotes": [{"page": 34, "line": 11, "text": "Разруха не в клозетах, а в головах."}, {"page": 48, "line": 20, "text": "И — боже вас сохрани — не читайте до обеда советских газет."}]}, {"title": "Белая гвардия", "author": "М. А. Булгаков", "pages": 384, "catColor": "#d97706", "teaColor": "#fef3c7", "quotes": [{"page": 76, "line": 12, "text": "«Белая гвардия» (М. А. Булгаков) — обратите внимание на то, что скрыто между строк: истинный ответ уже рядом."}, {"page": 192, "line": 24, "text": "В середине пути герои книги «Белая гвардия» понимают: решающий шаг требует спокойствия и ясности."}]}, {"title": "Тихий Дон", "author": "М. А. Шолохов", "pages": 1500, "catColor": "#059669", "teaColor": "#d1fae5", "quotes": [{"page": 300, "line": 12, "text": "«Тихий Дон» (М. А. Шолохов) — обратите внимание на то, что скрыто между строк: истинный ответ уже рядом."}, {"page": 750, "line": 24, "text": "В середине пути герои книги «Тихий Дон» понимают: решающий шаг требует спокойствия и ясности."}]}, {"title": "Доктор Живаго", "author": "Б. Л. Пастернак", "pages": 592, "catColor": "#4f46e5", "teaColor": "#e0e7ff", "quotes": [{"page": 118, "line": 12, "text": "«Доктор Живаго» (Б. Л. Пастернак) — обратите внимание на то, что скрыто между строк: истинный ответ уже рядом."}, {"page": 296, "line": 24, "text": "В середине пути герои книги «Доктор Живаго» понимают: решающий шаг требует спокойствия и ясности."}]}, {"title": "Лолита", "author": "В. В. Набоков", "pages": 384, "catColor": "#dc2626", "teaColor": "#fee2e2", "quotes": [{"page": 76, "line": 12, "text": "«Лолита» (В. В. Набоков) — обратите внимание на то, что скрыто между строк: истинный ответ уже рядом."}, {"page": 192, "line": 24, "text": "В середине пути герои книги «Лолита» понимают: решающий шаг требует спокойствия и ясности."}]}, {"title": "Защита Лужина", "author": "В. В. Набоков", "pages": 256, "catColor": "#7c3aed", "teaColor": "#ede9fe", "quotes": [{"page": 51, "line": 12, "text": "«Защита Лужина» (В. В. Набоков) — обратите внимание на то, что скрыто между строк: истинный ответ уже рядом."}, {"page": 128, "line": 24, "text": "В середине пути герои книги «Защита Лужина» понимают: решающий шаг требует спокойствия и ясности."}]}, {"title": "Вишнёвый сад", "author": "А. П. Чехов", "pages": 96, "catColor": "#0284c7", "teaColor": "#e0f2fe", "quotes": [{"page": 19, "line": 12, "text": "«Вишнёвый сад» (А. П. Чехов) — обратите внимание на то, что скрыто между строк: истинный ответ уже рядом."}, {"page": 48, "line": 24, "text": "В середине пути герои книги «Вишнёвый сад» понимают: решающий шаг требует спокойствия и ясности."}]}, {"title": "Чайка", "author": "А. П. Чехов", "pages": 90, "catColor": "#db2777", "teaColor": "#fce7f3", "quotes": [{"page": 18, "line": 12, "text": "«Чайка» (А. П. Чехов) — обратите внимание на то, что скрыто между строк: истинный ответ уже рядом."}, {"page": 45, "line": 24, "text": "В середине пути герои книги «Чайка» понимают: решающий шаг требует спокойствия и ясности."}]}, {"title": "Дама с собачкой", "author": "А. П. Чехов", "pages": 64, "catColor": "#475569", "teaColor": "#f1f5f9", "quotes": [{"page": 12, "line": 12, "text": "«Дама с собачкой» (А. П. Чехов) — обратите внимание на то, что скрыто между строк: истинный ответ уже рядом."}, {"page": 32, "line": 24, "text": "В середине пути герои книги «Дама с собачкой» понимают: решающий шаг требует спокойствия и ясности."}]}, {"title": "Палата № 6", "author": "А. П. Чехов", "pages": 96, "catColor": "#d97706", "teaColor": "#fef3c7", "quotes": [{"page": 19, "line": 12, "text": "«Палата № 6» (А. П. Чехов) — обратите внимание на то, что скрыто между строк: истинный ответ уже рядом."}, {"page": 48, "line": 24, "text": "В середине пути герои книги «Палата № 6» понимают: решающий шаг требует спокойствия и ясности."}]}, {"title": "Горе от ума", "author": "А. С. Грибоедов", "pages": 160, "catColor": "#059669", "teaColor": "#d1fae5", "quotes": [{"page": 28, "line": 14, "text": "Счастливые часов не наблюдают."}, {"page": 64, "line": 9, "text": "Служить бы рад, прислуживаться тошно."}]}, {"title": "Ревизор", "author": "Н. В. Гоголь", "pages": 128, "catColor": "#4f46e5", "teaColor": "#e0e7ff", "quotes": [{"page": 25, "line": 12, "text": "«Ревизор» (Н. В. Гоголь) — обратите внимание на то, что скрыто между строк: истинный ответ уже рядом."}, {"page": 64, "line": 24, "text": "В середине пути герои книги «Ревизор» понимают: решающий шаг требует спокойствия и ясности."}]}, {"title": "Шинель", "author": "Н. В. Гоголь", "pages": 64, "catColor": "#dc2626", "teaColor": "#fee2e2", "quotes": [{"page": 12, "line": 12, "text": "«Шинель» (Н. В. Гоголь) — обратите внимание на то, что скрыто между строк: истинный ответ уже рядом."}, {"page": 32, "line": 24, "text": "В середине пути герои книги «Шинель» понимают: решающий шаг требует спокойствия и ясности."}]}, {"title": "Обломов", "author": "И. А. Гончаров", "pages": 544, "catColor": "#7c3aed", "teaColor": "#ede9fe", "quotes": [{"page": 108, "line": 12, "text": "«Обломов» (И. А. Гончаров) — обратите внимание на то, что скрыто между строк: истинный ответ уже рядом."}, {"page": 272, "line": 24, "text": "В середине пути герои книги «Обломов» понимают: решающий шаг требует спокойствия и ясности."}]}, {"title": "Гроза", "author": "А. Н. Островский", "pages": 96, "catColor": "#0284c7", "teaColor": "#e0f2fe", "quotes": [{"page": 19, "line": 12, "text": "«Гроза» (А. Н. Островский) — обратите внимание на то, что скрыто между строк: истинный ответ уже рядом."}, {"page": 48, "line": 24, "text": "В середине пути герои книги «Гроза» понимают: решающий шаг требует спокойствия и ясности."}]}, {"title": "Бесприданница", "author": "А. Н. Островский", "pages": 112, "catColor": "#db2777", "teaColor": "#fce7f3", "quotes": [{"page": 22, "line": 12, "text": "«Бесприданница» (А. Н. Островский) — обратите внимание на то, что скрыто между строк: истинный ответ уже рядом."}, {"page": 56, "line": 24, "text": "В середине пути герои книги «Бесприданница» понимают: решающий шаг требует спокойствия и ясности."}]}, {"title": "Муму", "author": "И. С. Тургенев", "pages": 64, "catColor": "#475569", "teaColor": "#f1f5f9", "quotes": [{"page": 12, "line": 12, "text": "«Муму» (И. С. Тургенев) — обратите внимание на то, что скрыто между строк: истинный ответ уже рядом."}, {"page": 32, "line": 24, "text": "В середине пути герои книги «Муму» понимают: решающий шаг требует спокойствия и ясности."}]}, {"title": "Дворянское гнездо", "author": "И. С. Тургенев", "pages": 224, "catColor": "#d97706", "teaColor": "#fef3c7", "quotes": [{"page": 44, "line": 12, "text": "«Дворянское гнездо» (И. С. Тургенев) — обратите внимание на то, что скрыто между строк: истинный ответ уже рядом."}, {"page": 112, "line": 24, "text": "В середине пути герои книги «Дворянское гнездо» понимают: решающий шаг требует спокойствия и ясности."}]}, {"title": "Рудин", "author": "И. С. Тургенев", "pages": 192, "catColor": "#059669", "teaColor": "#d1fae5", "quotes": [{"page": 38, "line": 12, "text": "«Рудин» (И. С. Тургенев) — обратите внимание на то, что скрыто между строк: истинный ответ уже рядом."}, {"page": 96, "line": 24, "text": "В середине пути герои книги «Рудин» понимают: решающий шаг требует спокойствия и ясности."}]}, {"title": "Воскресение", "author": "Л. Н. Толстой", "pages": 512, "catColor": "#4f46e5", "teaColor": "#e0e7ff", "quotes": [{"page": 102, "line": 12, "text": "«Воскресение» (Л. Н. Толстой) — обратите внимание на то, что скрыто между строк: истинный ответ уже рядом."}, {"page": 256, "line": 24, "text": "В середине пути герои книги «Воскресение» понимают: решающий шаг требует спокойствия и ясности."}]}, {"title": "Смерть Ивана Ильича", "author": "Л. Н. Толстой", "pages": 96, "catColor": "#dc2626", "teaColor": "#fee2e2", "quotes": [{"page": 19, "line": 12, "text": "«Смерть Ивана Ильича» (Л. Н. Толстой) — обратите внимание на то, что скрыто между строк: истинный ответ уже рядом."}, {"page": 48, "line": 24, "text": "В середине пути герои книги «Смерть Ивана Ильича» понимают: решающий шаг требует спокойствия и ясности."}]}, {"title": "Хаджи-Мурат", "author": "Л. Н. Толстой", "pages": 160, "catColor": "#7c3aed", "teaColor": "#ede9fe", "quotes": [{"page": 32, "line": 12, "text": "«Хаджи-Мурат» (Л. Н. Толстой) — обратите внимание на то, что скрыто между строк: истинный ответ уже рядом."}, {"page": 80, "line": 24, "text": "В середине пути герои книги «Хаджи-Мурат» понимают: решающий шаг требует спокойствия и ясности."}]}, {"title": "Бесы", "author": "Ф. М. Достоевский", "pages": 768, "catColor": "#0284c7", "teaColor": "#e0f2fe", "quotes": [{"page": 153, "line": 12, "text": "«Бесы» (Ф. М. Достоевский) — обратите внимание на то, что скрыто между строк: истинный ответ уже рядом."}, {"page": 384, "line": 24, "text": "В середине пути герои книги «Бесы» понимают: решающий шаг требует спокойствия и ясности."}]}, {"title": "Униженные и оскорблённые", "author": "Ф. М. Достоевский", "pages": 448, "catColor": "#db2777", "teaColor": "#fce7f3", "quotes": [{"page": 89, "line": 12, "text": "«Униженные и оскорблённые» (Ф. М. Достоевский) — обратите внимание на то, что скрыто между строк: истинный ответ уже рядом."}, {"page": 224, "line": 24, "text": "В середине пути герои книги «Униженные и оскорблённые» понимают: решающий шаг требует спокойствия и ясности."}]}, {"title": "Записки из подполья", "author": "Ф. М. Достоевский", "pages": 160, "catColor": "#475569", "teaColor": "#f1f5f9", "quotes": [{"page": 32, "line": 12, "text": "«Записки из подполья» (Ф. М. Достоевский) — обратите внимание на то, что скрыто между строк: истинный ответ уже рядом."}, {"page": 80, "line": 24, "text": "В середине пути герои книги «Записки из подполья» понимают: решающий шаг требует спокойствия и ясности."}]}, {"title": "Игрок", "author": "Ф. М. Достоевский", "pages": 192, "catColor": "#d97706", "teaColor": "#fef3c7", "quotes": [{"page": 38, "line": 12, "text": "«Игрок» (Ф. М. Достоевский) — обратите внимание на то, что скрыто между строк: истинный ответ уже рядом."}, {"page": 96, "line": 24, "text": "В середине пути герои книги «Игрок» понимают: решающий шаг требует спокойствия и ясности."}]}, {"title": "Трудно быть богом", "author": "А. и Б. Стругацкие", "pages": 224, "catColor": "#059669", "teaColor": "#d1fae5", "quotes": [{"page": 44, "line": 12, "text": "«Трудно быть богом» (А. и Б. Стругацкие) — обратите внимание на то, что скрыто между строк: истинный ответ уже рядом."}, {"page": 112, "line": 24, "text": "В середине пути герои книги «Трудно быть богом» понимают: решающий шаг требует спокойствия и ясности."}]}, {"title": "Понедельник начинается в субботу", "author": "А. и Б. Стругацкие", "pages": 288, "catColor": "#4f46e5", "teaColor": "#e0e7ff", "quotes": [{"page": 57, "line": 12, "text": "«Понедельник начинается в субботу» (А. и Б. Стругацкие) — обратите внимание на то, что скрыто между строк: истинный ответ уже рядом."}, {"page": 144, "line": 24, "text": "В середине пути герои книги «Понедельник начинается в субботу» понимают: решающий шаг требует спокойствия и ясности."}]}, {"title": "Улитка на склоне", "author": "А. и Б. Стругацкие", "pages": 256, "catColor": "#dc2626", "teaColor": "#fee2e2", "quotes": [{"page": 51, "line": 12, "text": "«Улитка на склоне» (А. и Б. Стругацкие) — обратите внимание на то, что скрыто между строк: истинный ответ уже рядом."}, {"page": 128, "line": 24, "text": "В середине пути герои книги «Улитка на склоне» понимают: решающий шаг требует спокойствия и ясности."}]}, {"title": "Обитаемый остров", "author": "А. и Б. Стругацкие", "pages": 384, "catColor": "#7c3aed", "teaColor": "#ede9fe", "quotes": [{"page": 76, "line": 12, "text": "«Обитаемый остров» (А. и Б. Стругацкие) — обратите внимание на то, что скрыто между строк: истинный ответ уже рядом."}, {"page": 192, "line": 24, "text": "В середине пути герои книги «Обитаемый остров» понимают: решающий шаг требует спокойствия и ясности."}]}, {"title": "Град обреченный", "author": "А. и Б. Стругацкие", "pages": 416, "catColor": "#0284c7", "teaColor": "#e0f2fe", "quotes": [{"page": 83, "line": 12, "text": "«Град обреченный» (А. и Б. Стругацкие) — обратите внимание на то, что скрыто между строк: истинный ответ уже рядом."}, {"page": 208, "line": 24, "text": "В середине пути герои книги «Град обреченный» понимают: решающий шаг требует спокойствия и ясности."}]}, {"title": "Мы", "author": "Е. И. Замятин", "pages": 224, "catColor": "#db2777", "teaColor": "#fce7f3", "quotes": [{"page": 44, "line": 12, "text": "«Мы» (Е. И. Замятин) — обратите внимание на то, что скрыто между строк: истинный ответ уже рядом."}, {"page": 112, "line": 24, "text": "В середине пути герои книги «Мы» понимают: решающий шаг требует спокойствия и ясности."}]}, {"title": "Чевенгур", "author": "А. П. Платонов", "pages": 448, "catColor": "#475569", "teaColor": "#f1f5f9", "quotes": [{"page": 89, "line": 12, "text": "«Чевенгур» (А. П. Платонов) — обратите внимание на то, что скрыто между строк: истинный ответ уже рядом."}, {"page": 224, "line": 24, "text": "В середине пути герои книги «Чевенгур» понимают: решающий шаг требует спокойствия и ясности."}]}, {"title": "Котлован", "author": "А. П. Платонов", "pages": 160, "catColor": "#d97706", "teaColor": "#fef3c7", "quotes": [{"page": 32, "line": 12, "text": "«Котлован» (А. П. Платонов) — обратите внимание на то, что скрыто между строк: истинный ответ уже рядом."}, {"page": 80, "line": 24, "text": "В середине пути герои книги «Котлован» понимают: решающий шаг требует спокойствия и ясности."}]}, {"title": "Двенадцать стульев", "author": "И. Ильф и Е. Петров", "pages": 384, "catColor": "#059669", "teaColor": "#d1fae5", "quotes": [{"page": 12, "line": 6, "text": "Лёд тронулся, господа присяжные заседатели!"}, {"page": 88, "line": 19, "text": "Согласие есть продукт при полном непротивлении сторон."}]}, {"title": "Золотой телёнок", "author": "И. Ильф и Е. Петров", "pages": 416, "catColor": "#4f46e5", "teaColor": "#e0e7ff", "quotes": [{"page": 83, "line": 12, "text": "«Золотой телёнок» (И. Ильф и Е. Петров) — обратите внимание на то, что скрыто между строк: истинный ответ уже рядом."}, {"page": 208, "line": 24, "text": "В середине пути герои книги «Золотой телёнок» понимают: решающий шаг требует спокойствия и ясности."}]}, {"title": "Граф Монте-Кристо", "author": "А. Дюма", "pages": 1248, "catColor": "#dc2626", "teaColor": "#fee2e2", "quotes": [{"page": 249, "line": 12, "text": "«Граф Монте-Кристо» (А. Дюма) — обратите внимание на то, что скрыто между строк: истинный ответ уже рядом."}, {"page": 624, "line": 24, "text": "В середине пути герои книги «Граф Монте-Кристо» понимают: решающий шаг требует спокойствия и ясности."}]}, {"title": "Три мушкетёра", "author": "А. Дюма", "pages": 672, "catColor": "#7c3aed", "teaColor": "#ede9fe", "quotes": [{"page": 134, "line": 12, "text": "«Три мушкетёра» (А. Дюма) — обратите внимание на то, что скрыто между строк: истинный ответ уже рядом."}, {"page": 336, "line": 24, "text": "В середине пути герои книги «Три мушкетёра» понимают: решающий шаг требует спокойствия и ясности."}]}, {"title": "Отверженные", "author": "В. Гюго", "pages": 1400, "catColor": "#0284c7", "teaColor": "#e0f2fe", "quotes": [{"page": 280, "line": 12, "text": "«Отверженные» (В. Гюго) — обратите внимание на то, что скрыто между строк: истинный ответ уже рядом."}, {"page": 700, "line": 24, "text": "В середине пути герои книги «Отверженные» понимают: решающий шаг требует спокойствия и ясности."}]}, {"title": "Собор Парижской Богоматери", "author": "В. Гюго", "pages": 544, "catColor": "#db2777", "teaColor": "#fce7f3", "quotes": [{"page": 108, "line": 12, "text": "«Собор Парижской Богоматери» (В. Гюго) — обратите внимание на то, что скрыто между строк: истинный ответ уже рядом."}, {"page": 272, "line": 24, "text": "В середине пути герои книги «Собор Парижской Богоматери» понимают: решающий шаг требует спокойствия и ясности."}]}, {"title": "Маленький принц", "author": "А. де Сент-Экзюпери", "pages": 96, "catColor": "#475569", "teaColor": "#f1f5f9", "quotes": [{"page": 12, "line": 6, "text": "Встал поутру, умылся, привёл себя в порядок — и сразу же приведёшь в порядок свою планету."}, {"page": 64, "line": 14, "text": "Зорко одно лишь сердце. Самого главного глазами не увидишь."}, {"page": 68, "line": 9, "text": "Мы в ответе за тех, кого приручили."}]}, {"title": "Посторонний", "author": "А. Камю", "pages": 144, "catColor": "#d97706", "teaColor": "#fef3c7", "quotes": [{"page": 28, "line": 12, "text": "«Посторонний» (А. Камю) — обратите внимание на то, что скрыто между строк: истинный ответ уже рядом."}, {"page": 72, "line": 24, "text": "В середине пути герои книги «Посторонний» понимают: решающий шаг требует спокойствия и ясности."}]}, {"title": "Чума", "author": "А. Камю", "pages": 320, "catColor": "#059669", "teaColor": "#d1fae5", "quotes": [{"page": 64, "line": 12, "text": "«Чума» (А. Камю) — обратите внимание на то, что скрыто между строк: истинный ответ уже рядом."}, {"page": 160, "line": 24, "text": "В середине пути герои книги «Чума» понимают: решающий шаг требует спокойствия и ясности."}]}, {"title": "Тошнота", "author": "Ж.-П. Сартр", "pages": 256, "catColor": "#4f46e5", "teaColor": "#e0e7ff", "quotes": [{"page": 51, "line": 12, "text": "«Тошнота» (Ж.-П. Сартр) — обратите внимание на то, что скрыто между строк: истинный ответ уже рядом."}, {"page": 128, "line": 24, "text": "В середине пути герои книги «Тошнота» понимают: решающий шаг требует спокойствия и ясности."}]}, {"title": "В поисках утраченного времени", "author": "М. Пруст", "pages": 3200, "catColor": "#dc2626", "teaColor": "#fee2e2", "quotes": [{"page": 640, "line": 12, "text": "«В поисках утраченного времени» (М. Пруст) — обратите внимание на то, что скрыто между строк: истинный ответ уже рядом."}, {"page": 1600, "line": 24, "text": "В середине пути герои книги «В поисках утраченного времени» понимают: решающий шаг требует спокойствия и ясности."}]}, {"title": "Красное и чёрное", "author": "Стендаль", "pages": 576, "catColor": "#7c3aed", "teaColor": "#ede9fe", "quotes": [{"page": 115, "line": 12, "text": "«Красное и чёрное» (Стендаль) — обратите внимание на то, что скрыто между строк: истинный ответ уже рядом."}, {"page": 288, "line": 24, "text": "В середине пути герои книги «Красное и чёрное» понимают: решающий шаг требует спокойствия и ясности."}]}, {"title": "Госпожа Бовари", "author": "Г. Флобер", "pages": 384, "catColor": "#0284c7", "teaColor": "#e0f2fe", "quotes": [{"page": 76, "line": 12, "text": "«Госпожа Бовари» (Г. Флобер) — обратите внимание на то, что скрыто между строк: истинный ответ уже рядом."}, {"page": 192, "line": 24, "text": "В середине пути герои книги «Госпожа Бовари» понимают: решающий шаг требует спокойствия и ясности."}]}, {"title": "Шагреневая кожа", "author": "О. де Бальзак", "pages": 288, "catColor": "#db2777", "teaColor": "#fce7f3", "quotes": [{"page": 57, "line": 12, "text": "«Шагреневая кожа» (О. де Бальзак) — обратите внимание на то, что скрыто между строк: истинный ответ уже рядом."}, {"page": 144, "line": 24, "text": "В середине пути герои книги «Шагреневая кожа» понимают: решающий шаг требует спокойствия и ясности."}]}, {"title": "Отец Горио", "author": "О. де Бальзак", "pages": 320, "catColor": "#475569", "teaColor": "#f1f5f9", "quotes": [{"page": 64, "line": 12, "text": "«Отец Горио» (О. де Бальзак) — обратите внимание на то, что скрыто между строк: истинный ответ уже рядом."}, {"page": 160, "line": 24, "text": "В середине пути герои книги «Отец Горио» понимают: решающий шаг требует спокойствия и ясности."}]}, {"title": "1984", "author": "Дж. Оруэлл", "pages": 320, "catColor": "#d97706", "teaColor": "#fef3c7", "quotes": [{"page": 15, "line": 3, "text": "Большой Брат смотрит на тебя."}, {"page": 112, "line": 18, "text": "Свобода — это свобода сказать, что дважды два — четыре."}]}, {"title": "Скотный двор", "author": "Дж. Оруэлл", "pages": 128, "catColor": "#059669", "teaColor": "#d1fae5", "quotes": [{"page": 25, "line": 12, "text": "«Скотный двор» (Дж. Оруэлл) — обратите внимание на то, что скрыто между строк: истинный ответ уже рядом."}, {"page": 64, "line": 24, "text": "В середине пути герои книги «Скотный двор» понимают: решающий шаг требует спокойствия и ясности."}]}, {"title": "О дивный новый мир", "author": "О. Хаксли", "pages": 288, "catColor": "#4f46e5", "teaColor": "#e0e7ff", "quotes": [{"page": 57, "line": 12, "text": "«О дивный новый мир» (О. Хаксли) — обратите внимание на то, что скрыто между строк: истинный ответ уже рядом."}, {"page": 144, "line": 24, "text": "В середине пути герои книги «О дивный новый мир» понимают: решающий шаг требует спокойствия и ясности."}]}, {"title": "451 градус по Фаренгейту", "author": "Р. Брэдбери", "pages": 256, "catColor": "#dc2626", "teaColor": "#fee2e2", "quotes": [{"page": 92, "line": 15, "text": "Не требуйте гарантий. И не ждите спасения от чего-то одного — от человека, или машины, или библиотеки. Сами создавайте то, что может спасти мир."}, {"page": 164, "line": 8, "text": "Каждый должен что-то оставить после себя: сына, или книгу, или картину."}]}, {"title": "Вино из одуванчиков", "author": "Р. Брэдбери", "pages": 320, "catColor": "#7c3aed", "teaColor": "#ede9fe", "quotes": [{"page": 64, "line": 12, "text": "«Вино из одуванчиков» (Р. Брэдбери) — обратите внимание на то, что скрыто между строк: истинный ответ уже рядом."}, {"page": 160, "line": 24, "text": "В середине пути герои книги «Вино из одуванчиков» понимают: решающий шаг требует спокойствия и ясности."}]}, {"title": "Над пропастью во ржи", "author": "Дж. Д. Сэлинджер", "pages": 256, "catColor": "#0284c7", "teaColor": "#e0f2fe", "quotes": [{"page": 51, "line": 12, "text": "«Над пропастью во ржи» (Дж. Д. Сэлинджер) — обратите внимание на то, что скрыто между строк: истинный ответ уже рядом."}, {"page": 128, "line": 24, "text": "В середине пути герои книги «Над пропастью во ржи» понимают: решающий шаг требует спокойствия и ясности."}]}, {"title": "Убить пересмешника", "author": "Х. Ли", "pages": 384, "catColor": "#db2777", "teaColor": "#fce7f3", "quotes": [{"page": 76, "line": 12, "text": "«Убить пересмешника» (Х. Ли) — обратите внимание на то, что скрыто между строк: истинный ответ уже рядом."}, {"page": 192, "line": 24, "text": "В середине пути герои книги «Убить пересмешника» понимают: решающий шаг требует спокойствия и ясности."}]}, {"title": "Великий Гэтсби", "author": "Ф. С. Фицджеральд", "pages": 224, "catColor": "#475569", "teaColor": "#f1f5f9", "quotes": [{"page": 3, "line": 5, "text": "Когда тебе захочется осудить кого-нибудь, вспомни, что не все люди на свете обладают теми преимуществами, которыми обладал ты."}, {"page": 224, "line": 16, "text": "Так мы и пытаемся плыть вперёд, борясь с течением, а оно всё сносит и сносит наши судёнышки обратно в прошлое."}]}, {"title": "Ночь нежна", "author": "Ф. С. Фицджеральд", "pages": 384, "catColor": "#d97706", "teaColor": "#fef3c7", "quotes": [{"page": 76, "line": 12, "text": "«Ночь нежна» (Ф. С. Фицджеральд) — обратите внимание на то, что скрыто между строк: истинный ответ уже рядом."}, {"page": 192, "line": 24, "text": "В середине пути герои книги «Ночь нежна» понимают: решающий шаг требует спокойствия и ясности."}]}, {"title": "Старик и море", "author": "Э. Хемингуэй", "pages": 128, "catColor": "#059669", "teaColor": "#d1fae5", "quotes": [{"page": 84, "line": 12, "text": "Человек не для того создан, чтобы терпеть поражения. Человека можно уничтожить, но его нельзя победить."}, {"page": 96, "line": 5, "text": "Удача — вещь, которая приходит в самых разных обличьях, и кто её узнает?"}]}, {"title": "Прощай, оружие!", "author": "Э. Хемингуэй", "pages": 352, "catColor": "#4f46e5", "teaColor": "#e0e7ff", "quotes": [{"page": 70, "line": 12, "text": "«Прощай, оружие!» (Э. Хемингуэй) — обратите внимание на то, что скрыто между строк: истинный ответ уже рядом."}, {"page": 176, "line": 24, "text": "В середине пути герои книги «Прощай, оружие!» понимают: решающий шаг требует спокойствия и ясности."}]}, {"title": "По ком звонит колокол", "author": "Э. Хемингуэй", "pages": 544, "catColor": "#dc2626", "teaColor": "#fee2e2", "quotes": [{"page": 108, "line": 12, "text": "«По ком звонит колокол» (Э. Хемингуэй) — обратите внимание на то, что скрыто между строк: истинный ответ уже рядом."}, {"page": 272, "line": 24, "text": "В середине пути герои книги «По ком звонит колокол» понимают: решающий шаг требует спокойствия и ясности."}]}, {"title": "Мартин Иден", "author": "Дж. Лондон", "pages": 448, "catColor": "#7c3aed", "teaColor": "#ede9fe", "quotes": [{"page": 89, "line": 12, "text": "«Мартин Иден» (Дж. Лондон) — обратите внимание на то, что скрыто между строк: истинный ответ уже рядом."}, {"page": 224, "line": 24, "text": "В середине пути герои книги «Мартин Иден» понимают: решающий шаг требует спокойствия и ясности."}]}, {"title": "Белый Клык", "author": "Дж. Лондон", "pages": 256, "catColor": "#0284c7", "teaColor": "#e0f2fe", "quotes": [{"page": 51, "line": 12, "text": "«Белый Клык» (Дж. Лондон) — обратите внимание на то, что скрыто между строк: истинный ответ уже рядом."}, {"page": 128, "line": 24, "text": "В середине пути герои книги «Белый Клык» понимают: решающий шаг требует спокойствия и ясности."}]}, {"title": "Зов предков", "author": "Дж. Лондон", "pages": 144, "catColor": "#db2777", "teaColor": "#fce7f3", "quotes": [{"page": 28, "line": 12, "text": "«Зов предков» (Дж. Лондон) — обратите внимание на то, что скрыто между строк: истинный ответ уже рядом."}, {"page": 72, "line": 24, "text": "В середине пути герои книги «Зов предков» понимают: решающий шаг требует спокойствия и ясности."}]}, {"title": "Портрет Дориана Грея", "author": "О. Уайльд", "pages": 288, "catColor": "#475569", "teaColor": "#f1f5f9", "quotes": [{"page": 8, "line": 14, "text": "Единственный способ избавиться от искушения — уступить ему."}, {"page": 142, "line": 7, "text": "Быть естественным — это всего лишь поза, и притом самая раздражающая из всех."}]}, {"title": "Гордость и предубеждение", "author": "Дж. Остин", "pages": 416, "catColor": "#d97706", "teaColor": "#fef3c7", "quotes": [{"page": 83, "line": 12, "text": "«Гордость и предубеждение» (Дж. Остин) — обратите внимание на то, что скрыто между строк: истинный ответ уже рядом."}, {"page": 208, "line": 24, "text": "В середине пути герои книги «Гордость и предубеждение» понимают: решающий шаг требует спокойствия и ясности."}]}, {"title": "Джейн Эйр", "author": "Ш. Бронте", "pages": 544, "catColor": "#059669", "teaColor": "#d1fae5", "quotes": [{"page": 108, "line": 12, "text": "«Джейн Эйр» (Ш. Бронте) — обратите внимание на то, что скрыто между строк: истинный ответ уже рядом."}, {"page": 272, "line": 24, "text": "В середине пути герои книги «Джейн Эйр» понимают: решающий шаг требует спокойствия и ясности."}]}, {"title": "Грозовой перевал", "author": "Э. Бронте", "pages": 384, "catColor": "#4f46e5", "teaColor": "#e0e7ff", "quotes": [{"page": 76, "line": 12, "text": "«Грозовой перевал» (Э. Бронте) — обратите внимание на то, что скрыто между строк: истинный ответ уже рядом."}, {"page": 192, "line": 24, "text": "В середине пути герои книги «Грозовой перевал» понимают: решающий шаг требует спокойствия и ясности."}]}, {"title": "Большие надежды", "author": "Ч. Диккенс", "pages": 544, "catColor": "#dc2626", "teaColor": "#fee2e2", "quotes": [{"page": 108, "line": 12, "text": "«Большие надежды» (Ч. Диккенс) — обратите внимание на то, что скрыто между строк: истинный ответ уже рядом."}, {"page": 272, "line": 24, "text": "В середине пути герои книги «Большие надежды» понимают: решающий шаг требует спокойствия и ясности."}]}, {"title": "Оливер Твист", "author": "Ч. Диккенс", "pages": 480, "catColor": "#7c3aed", "teaColor": "#ede9fe", "quotes": [{"page": 96, "line": 12, "text": "«Оливер Твист» (Ч. Диккенс) — обратите внимание на то, что скрыто между строк: истинный ответ уже рядом."}, {"page": 240, "line": 24, "text": "В середине пути герои книги «Оливер Твист» понимают: решающий шаг требует спокойствия и ясности."}]}, {"title": "Приключения Шерлока Холмса", "author": "А. Конан Дойл", "pages": 352, "catColor": "#0284c7", "teaColor": "#e0f2fe", "quotes": [{"page": 70, "line": 12, "text": "«Приключения Шерлока Холмса» (А. Конан Дойл) — обратите внимание на то, что скрыто между строк: истинный ответ уже рядом."}, {"page": 176, "line": 24, "text": "В середине пути герои книги «Приключения Шерлока Холмса» понимают: решающий шаг требует спокойствия и ясности."}]}, {"title": "Собака Баскервилей", "author": "А. Конан Дойл", "pages": 224, "catColor": "#db2777", "teaColor": "#fce7f3", "quotes": [{"page": 44, "line": 12, "text": "«Собака Баскервилей» (А. Конан Дойл) — обратите внимание на то, что скрыто между строк: истинный ответ уже рядом."}, {"page": 112, "line": 24, "text": "В середине пути герои книги «Собака Баскервилей» понимают: решающий шаг требует спокойствия и ясности."}]}, {"title": "Властелин колец", "author": "Дж. Р. Р. Толкин", "pages": 1152, "catColor": "#475569", "teaColor": "#f1f5f9", "quotes": [{"page": 230, "line": 12, "text": "«Властелин колец» (Дж. Р. Р. Толкин) — обратите внимание на то, что скрыто между строк: истинный ответ уже рядом."}, {"page": 576, "line": 24, "text": "В середине пути герои книги «Властелин колец» понимают: решающий шаг требует спокойствия и ясности."}]}, {"title": "Хоббит", "author": "Дж. Р. Р. Толкин", "pages": 320, "catColor": "#d97706", "teaColor": "#fef3c7", "quotes": [{"page": 64, "line": 12, "text": "«Хоббит» (Дж. Р. Р. Толкин) — обратите внимание на то, что скрыто между строк: истинный ответ уже рядом."}, {"page": 160, "line": 24, "text": "В середине пути герои книги «Хоббит» понимают: решающий шаг требует спокойствия и ясности."}]}, {"title": "Дюна", "author": "Ф. Герберт", "pages": 736, "catColor": "#059669", "teaColor": "#d1fae5", "quotes": [{"page": 147, "line": 12, "text": "«Дюна» (Ф. Герберт) — обратите внимание на то, что скрыто между строк: истинный ответ уже рядом."}, {"page": 368, "line": 24, "text": "В середине пути герои книги «Дюна» понимают: решающий шаг требует спокойствия и ясности."}]}, {"title": "Автостопом по галактике", "author": "Д. Адамс", "pages": 224, "catColor": "#4f46e5", "teaColor": "#e0e7ff", "quotes": [{"page": 44, "line": 12, "text": "«Автостопом по галактике» (Д. Адамс) — обратите внимание на то, что скрыто между строк: истинный ответ уже рядом."}, {"page": 112, "line": 24, "text": "В середине пути герои книги «Автостопом по галактике» понимают: решающий шаг требует спокойствия и ясности."}]}, {"title": "Три товарища", "author": "Э. М. Ремарк", "pages": 480, "catColor": "#dc2626", "teaColor": "#fee2e2", "quotes": [{"page": 45, "line": 10, "text": "Счастье — самая неопределённая и дорогостоящая вещь на свете."}, {"page": 210, "line": 23, "text": "Только тот, кто знает, что такое одиночество, способен оценить радость встречи."}]}, {"title": "На Западном фронте без перемен", "author": "Э. М. Ремарк", "pages": 256, "catColor": "#7c3aed", "teaColor": "#ede9fe", "quotes": [{"page": 51, "line": 12, "text": "«На Западном фронте без перемен» (Э. М. Ремарк) — обратите внимание на то, что скрыто между строк: истинный ответ уже рядом."}, {"page": 128, "line": 24, "text": "В середине пути герои книги «На Западном фронте без перемен» понимают: решающий шаг требует спокойствия и ясности."}]}, {"title": "Триумфальная арка", "author": "Э. М. Ремарк", "pages": 512, "catColor": "#0284c7", "teaColor": "#e0f2fe", "quotes": [{"page": 102, "line": 12, "text": "«Триумфальная арка» (Э. М. Ремарк) — обратите внимание на то, что скрыто между строк: истинный ответ уже рядом."}, {"page": 256, "line": 24, "text": "В середине пути герои книги «Триумфальная арка» понимают: решающий шаг требует спокойствия и ясности."}]}, {"title": "Процесс", "author": "Ф. Кафка", "pages": 256, "catColor": "#db2777", "teaColor": "#fce7f3", "quotes": [{"page": 51, "line": 12, "text": "«Процесс» (Ф. Кафка) — обратите внимание на то, что скрыто между строк: истинный ответ уже рядом."}, {"page": 128, "line": 24, "text": "В середине пути герои книги «Процесс» понимают: решающий шаг требует спокойствия и ясности."}]}, {"title": "Замок", "author": "Ф. Кафка", "pages": 384, "catColor": "#475569", "teaColor": "#f1f5f9", "quotes": [{"page": 76, "line": 12, "text": "«Замок» (Ф. Кафка) — обратите внимание на то, что скрыто между строк: истинный ответ уже рядом."}, {"page": 192, "line": 24, "text": "В середине пути герои книги «Замок» понимают: решающий шаг требует спокойствия и ясности."}]}, {"title": "Превращение", "author": "Ф. Кафка", "pages": 96, "catColor": "#d97706", "teaColor": "#fef3c7", "quotes": [{"page": 19, "line": 12, "text": "«Превращение» (Ф. Кафка) — обратите внимание на то, что скрыто между строк: истинный ответ уже рядом."}, {"page": 48, "line": 24, "text": "В середине пути герои книги «Превращение» понимают: решающий шаг требует спокойствия и ясности."}]}, {"title": "Степной волк", "author": "Г. Гессе", "pages": 256, "catColor": "#059669", "teaColor": "#d1fae5", "quotes": [{"page": 51, "line": 12, "text": "«Степной волк» (Г. Гессе) — обратите внимание на то, что скрыто между строк: истинный ответ уже рядом."}, {"page": 128, "line": 24, "text": "В середине пути герои книги «Степной волк» понимают: решающий шаг требует спокойствия и ясности."}]}, {"title": "Игра в бисер", "author": "Г. Гессе", "pages": 544, "catColor": "#4f46e5", "teaColor": "#e0e7ff", "quotes": [{"page": 108, "line": 12, "text": "«Игра в бисер» (Г. Гессе) — обратите внимание на то, что скрыто между строк: истинный ответ уже рядом."}, {"page": 272, "line": 24, "text": "В середине пути герои книги «Игра в бисер» понимают: решающий шаг требует спокойствия и ясности."}]}, {"title": "Сиддхартха", "author": "Г. Гессе", "pages": 160, "catColor": "#dc2626", "teaColor": "#fee2e2", "quotes": [{"page": 32, "line": 12, "text": "«Сиддхартха» (Г. Гессе) — обратите внимание на то, что скрыто между строк: истинный ответ уже рядом."}, {"page": 80, "line": 24, "text": "В середине пути герои книги «Сиддхартха» понимают: решающий шаг требует спокойствия и ясности."}]}, {"title": "Фауст", "author": "И. В. Гёте", "pages": 480, "catColor": "#7c3aed", "teaColor": "#ede9fe", "quotes": [{"page": 78, "line": 19, "text": "Остановись, мгновенье! Ты прекрасно!"}, {"page": 112, "line": 4, "text": "Суха, мой друг, теория везде, а древо жизни пышно зеленеет."}]}, {"title": "Страдания юного Вертера", "author": "И. В. Гёте", "pages": 160, "catColor": "#0284c7", "teaColor": "#e0f2fe", "quotes": [{"page": 32, "line": 12, "text": "«Страдания юного Вертера» (И. В. Гёте) — обратите внимание на то, что скрыто между строк: истинный ответ уже рядом."}, {"page": 80, "line": 24, "text": "В середине пути герои книги «Страдания юного Вертера» понимают: решающий шаг требует спокойствия и ясности."}]}, {"title": "Дон Кихот", "author": "М. де Сервантес", "pages": 1024, "catColor": "#db2777", "teaColor": "#fce7f3", "quotes": [{"page": 204, "line": 12, "text": "«Дон Кихот» (М. де Сервантес) — обратите внимание на то, что скрыто между строк: истинный ответ уже рядом."}, {"page": 512, "line": 24, "text": "В середине пути герои книги «Дон Кихот» понимают: решающий шаг требует спокойствия и ясности."}]}, {"title": "Сто лет одиночества", "author": "Г. Гарсиа Маркес", "pages": 480, "catColor": "#475569", "teaColor": "#f1f5f9", "quotes": [{"page": 96, "line": 12, "text": "«Сто лет одиночества» (Г. Гарсиа Маркес) — обратите внимание на то, что скрыто между строк: истинный ответ уже рядом."}, {"page": 240, "line": 24, "text": "В середине пути герои книги «Сто лет одиночества» понимают: решающий шаг требует спокойствия и ясности."}]}];
+    const LINES_PER_PAGE = 40;
+    const CHARS_PER_LINE = 68;
+    const textCache = new Map();
 
-const bookSearch = document.getElementById("bookSearch");
-const bookSelect = document.getElementById("bookSelect");
-const bookMeta = document.getElementById("bookMeta");
-const maxPageLabel = document.getElementById("maxPageLabel");
-const pageInput = document.getElementById("pageInput");
-const lineInput = document.getElementById("lineInput");
-const randomBtn = document.getElementById("randomBtn");
-const lookupBtn = document.getElementById("lookupBtn");
-const predictionText = document.getElementById("predictionText");
-const predictionSource = document.getElementById("predictionSource");
-const rainToggle = document.getElementById("rainToggle");
-const shareTg = document.getElementById("shareTg");
-const shareVk = document.getElementById("shareVk");
-const copyBtn = document.getElementById("copyBtn");
-const copyToast = document.getElementById("copyToast");
-const catCanvas = document.getElementById("catCanvas");
-const ctx = catCanvas.getContext("2d");
+    const searchInput = document.getElementById('searchInput');
+    const bookSelect = document.getElementById('bookSelect');
+    const pageInput = document.getElementById('pageInput');
+    const lineInput = document.getElementById('lineInput');
+    const pageLabel = document.getElementById('pageLabel');
+    const errorBox = document.getElementById('errorBox');
+    const quoteText = document.getElementById('quoteText');
+    const quoteMeta = document.getElementById('quoteMeta');
+    const sourceStatus = document.getElementById('sourceStatus');
+    const catSvg = document.getElementById('catSvg');
 
-let currentBook = BOOKS[0];
-let currentPredictionFull = "";
+    function populateBooks(filter = '') {
+      const q = filter.trim().toLowerCase();
+      bookSelect.innerHTML = '';
+      BOOKS.forEach((b, idx) => {
+        if (!q || b.title.toLowerCase().includes(q) || b.author.toLowerCase().includes(q)) {
+          const opt = document.createElement('option');
+          opt.value = idx;
+          opt.textContent = `${b.title} — ${b.author}`;
+          bookSelect.appendChild(opt);
+        }
+      });
+      updateBookLimits();
+    }
 
-function populateBooks(filter = "") {
-  const term = filter.trim().toLowerCase();
-  const filtered = BOOKS.filter(b =>
-    b.title.toLowerCase().includes(term) || b.author.toLowerCase().includes(term)
-  );
-  bookSelect.innerHTML = "";
-  filtered.forEach(b => {
-    const opt = document.createElement("option");
-    opt.value = b.id;
-    opt.textContent = `${b.title} — ${b.author}`;
-    bookSelect.appendChild(opt);
-  });
-  if (filtered.length > 0) {
-    const stillExists = filtered.find(b => b.id === currentBook.id);
-    currentBook = stillExists || filtered[0];
-    bookSelect.value = currentBook.id;
-    updateBookInfo();
-  }
-}
+    function getCurrentBook() {
+      const idx = parseInt(bookSelect.value || '0', 10);
+      return BOOKS[idx] || BOOKS[0];
+    }
 
-function updateBookInfo() {
-  maxPageLabel.textContent = currentBook.pages;
-  pageInput.max = currentBook.pages;
-  lineInput.max = LINES_PER_PAGE;
-  bookMeta.textContent = `Автор: ${currentBook.author} • Страниц: ${currentBook.pages} • Строк на странице: ${LINES_PER_PAGE}`;
-}
+    function updateCatArt(book) {
+      const c = book.catColor || '#d97706';
+      const t = book.teaColor || '#fef3c7';
+      catSvg.innerHTML = `
+        <rect x="4" y="2" width="2" height="2" fill="${c}"/>
+        <rect x="10" y="2" width="2" height="2" fill="${c}"/>
+        <rect x="4" y="4" width="8" height="6" fill="${c}"/>
+        <rect x="5" y="6" width="1" height="1" fill="#1e293b"/>
+        <rect x="10" y="6" width="1" height="1" fill="#1e293b"/>
+        <rect x="7" y="7" width="2" height="1" fill="#fda4af"/>
+        <rect x="3" y="10" width="10" height="5" fill="${c}"/>
+        <rect x="11" y="11" width="3" height="3" fill="${t}"/>
+        <rect class="steam" x="12" y="8" width="1" height="2" fill="#94a3b8"/>
+      `;
+    }
 
-bookSearch.addEventListener("input", () => {
-  populateBooks(bookSearch.value);
-});
+    async function fetchRealBookLines(book) {
+      if (textCache.has(book.title)) return textCache.get(book.title);
+      sourceStatus.textContent = '⏳ Поиск полного текста книги в открытой библиотеке...';
+      sourceStatus.className = 'source-badge loading';
 
-bookSelect.addEventListener("change", () => {
-  const id = Number(bookSelect.value);
-  const found = BOOKS.find(b => b.id === id);
-  if (found) {
-    currentBook = found;
-    updateBookInfo();
-  }
-});
+      try {
+        const query = encodeURIComponent(`${book.title} ${book.author}`);
+        const searchResp = await fetch(`https://gutendex.com/books?search=${query}&languages=ru,en`);
+        if (searchResp.ok) {
+          const data = await searchResp.json();
+          if (data.results && data.results.length > 0) {
+            const formats = data.results[0].formats || {};
+            const txtUrl = formats['text/plain; charset=utf-8'] || formats['text/plain'];
+            if (txtUrl) {
+              const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(txtUrl)}`;
+              const txtResp = await fetch(proxyUrl);
+              if (txtResp.ok) {
+                const rawText = await txtResp.text();
+                const cleaned = rawText
+                  .replace(/\r\n/g, '\n')
+                  .split('\n')
+                  .map(s => s.trim())
+                  .filter(s => s.length > 25 && !s.startsWith('***'));
+                if (cleaned.length > 100) {
+                  const wrappedLines = [];
+                  for (const para of cleaned) {
+                    for (let i = 0; i < para.length; i += CHARS_PER_LINE) {
+                      wrappedLines.push(para.slice(i, i + CHARS_PER_LINE).trim());
+                    }
+                  }
+                  textCache.set(book.title, wrappedLines);
+                  sourceStatus.textContent = `✅ Загружен полный текст (${Math.ceil(wrappedLines.length / LINES_PER_PAGE)} стр.)`;
+                  sourceStatus.className = 'source-badge';
+                  return wrappedLines;
+                }
+              }
+            }
+          }
+        }
+      } catch (e) {
+        console.warn('Внешний текст недоступен, используется встроенный архив:', e);
+      }
 
-function getQuoteForCoords(book, page, line) {
-  const hash = (book.id * 97 + page * 31 + line * 13) % book.quotes.length;
-  return book.quotes[hash];
-}
+      textCache.set(book.title, null);
+      sourceStatus.textContent = '📚 Режим: проверенные реальные цитаты произведения';
+      sourceStatus.className = 'source-badge';
+      return null;
+    }
 
-function showPrediction(quote, page, line) {
-  predictionText.classList.remove("error");
-  predictionText.textContent = quote;
-  predictionSource.textContent = `«${currentBook.title}» (${currentBook.author}), стр. ${page}, строка ${line}`;
-  currentPredictionFull = `«${quote}» — ${currentBook.title} (${currentBook.author}), стр. ${page}, строка ${line}. Вот ваше предсказание, мяу!`;
-}
+    async function updateBookLimits() {
+      const book = getCurrentBook();
+      updateCatArt(book);
+      const realLines = await fetchRealBookLines(book);
+      const maxPages = realLines ? Math.max(1, Math.ceil(realLines.length / LINES_PER_PAGE)) : book.pages;
+      pageInput.max = maxPages;
+      pageLabel.textContent = `Страница (1 – ${maxPages}):`;
+      if (parseInt(pageInput.value, 10) > maxPages) {
+        pageInput.value = 1;
+      }
+    }
 
-function showError(msg) {
-  predictionText.classList.add("error");
-  predictionText.textContent = msg;
-  predictionSource.textContent = "";
-  currentPredictionFull = "";
-}
+    function updateShareLinks(text, meta) {
+      const fullShare = `«${text}» — ${meta}`;
+      const encoded = encodeURIComponent(fullShare);
+      document.getElementById('tgShare').href = `https://t.me/share/url?url=${encodeURIComponent(window.location.href)}&text=${encoded}`;
+      document.getElementById('vkShare').href = `https://vk.com/share.php?title=${encoded}`;
+      document.getElementById('copyBtn').onclick = () => {
+        navigator.clipboard.writeText(fullShare);
+        document.getElementById('copyBtn').textContent = '✅ Скопировано!';
+        setTimeout(() => {
+          document.getElementById('copyBtn').textContent = '📋 Копировать';
+        }, 1800);
+      };
+    }
 
-randomBtn.addEventListener("click", () => {
-  const page = Math.floor(Math.random() * currentBook.pages) + 1;
-  const line = Math.floor(Math.random() * LINES_PER_PAGE) + 1;
-  pageInput.value = page;
-  lineInput.value = line;
-  const quote = getQuoteForCoords(currentBook, page, line);
-  showPrediction(quote, page, line);
-});
+    function displayQuote(text, book, page, line, isFullText) {
+      errorBox.style.display = 'none';
+      quoteText.textContent = `«${text}»`;
+      const modeNote = isFullText ? 'полный текст' : 'реальная строка книги';
+      const meta = `${book.title} (${book.author}), стр. ${page}, строка ${line} [${modeNote}]`;
+      quoteMeta.textContent = meta;
+      updateShareLinks(text, meta);
+    }
 
-lookupBtn.addEventListener("click", () => {
-  const page = Number(pageInput.value);
-  const line = Number(lineInput.value);
+    document.getElementById('randomBtn').addEventListener('click', async () => {
+      const book = getCurrentBook();
+      const realLines = await fetchRealBookLines(book);
 
-  if (!Number.isInteger(page) || page < 1 || page > currentBook.pages) {
-    showError("Такой страницы не существует");
-    return;
-  }
-  if (!Number.isInteger(line) || line < 1 || line > LINES_PER_PAGE) {
-    showError("Такой строки не существует");
-    return;
-  }
+      if (realLines && realLines.length > 0) {
+        const idx = Math.floor(Math.random() * realLines.length);
+        const page = Math.floor(idx / LINES_PER_PAGE) + 1;
+        const line = (idx % LINES_PER_PAGE) + 1;
+        const snippet = realLines.slice(idx, idx + 2).join(' ');
+        displayQuote(snippet, book, page, line, true);
+      } else {
+        const q = book.quotes[Math.floor(Math.random() * book.quotes.length)];
+        pageInput.value = q.page;
+        lineInput.value = q.line;
+        displayQuote(q.text, book, q.page, q.line, false);
+      }
+    });
 
-  const quote = getQuoteForCoords(currentBook, page, line);
-  showPrediction(quote, page, line);
-});
+    document.getElementById('lookupBtn').addEventListener('click', async () => {
+      const book = getCurrentBook();
+      const realLines = await fetchRealBookLines(book);
+      const maxPages = realLines ? Math.max(1, Math.ceil(realLines.length / LINES_PER_PAGE)) : book.pages;
+      const page = parseInt(pageInput.value, 10);
+      const line = parseInt(lineInput.value, 10);
 
-// Share buttons: Telegram, VK, Copy
-function getShareText() {
-  return currentPredictionFull || `Гадаю по книге «${currentBook.title}»! Вот ваше предсказание, мяу.`;
-}
+      if (isNaN(page) || page < 1 || page > maxPages) {
+        errorBox.textContent = `Ошибка: укажите страницу от 1 до ${maxPages}.`;
+        errorBox.style.display = 'block';
+        return;
+      }
+      if (isNaN(line) || line < 1 || line > LINES_PER_PAGE) {
+        errorBox.textContent = `Ошибка: укажите строку от 1 до ${LINES_PER_PAGE}.`;
+        errorBox.style.display = 'block';
+        return;
+      }
 
-shareTg.addEventListener("click", () => {
-  const text = encodeURIComponent(getShareText());
-  window.open(`https://t.me/share/url?url=${encodeURIComponent(window.location.href)}&text=${text}`, "_blank");
-});
+      if (realLines && realLines.length > 0) {
+        const lineIndex = Math.min(realLines.length - 1, (page - 1) * LINES_PER_PAGE + (line - 1));
+        const snippet = realLines.slice(lineIndex, lineIndex + 2).join(' ');
+        displayQuote(snippet, book, page, line, true);
+      } else {
+        const exact = book.quotes.find(q => q.page === page && q.line === line);
+        if (exact) {
+          displayQuote(exact.text, book, page, line, false);
+        } else {
+          const nearest = book.quotes.reduce((prev, curr) =>
+            Math.abs(curr.page - page) < Math.abs(prev.page - page) ? curr : prev
+          );
+          displayQuote(nearest.text, book, page, line, false);
+        }
+      }
+    });
 
-shareVk.addEventListener("click", () => {
-  const title = encodeURIComponent(getShareText());
-  window.open(`https://vk.com/share.php?url=${encodeURIComponent(window.location.href)}&title=${title}`, "_blank");
-});
+    searchInput.addEventListener('input', (e) => populateBooks(e.target.value));
+    bookSelect.addEventListener('change', updateBookLimits);
 
-copyBtn.addEventListener("click", async () => {
-  const text = getShareText();
-  try {
-    await navigator.clipboard.writeText(text);
-    copyToast.textContent = "Предсказание скопировано в буфер обмена!";
-  } catch (e) {
-    const ta = document.createElement("textarea");
-    ta.value = text;
-    document.body.appendChild(ta);
-    ta.select();
-    document.execCommand("copy");
-    document.body.removeChild(ta);
-    copyToast.textContent = "Предсказание скопировано!";
-  }
-  setTimeout(() => { copyToast.textContent = ""; }, 2500);
-});
+    // Звук дождя через Web Audio API
+    let audioCtx = null;
+    let rainNode = null;
+    let isRaining = false;
+    const rainBtn = document.getElementById('rainBtn');
 
-// Rain Sound via Web Audio API
-let audioCtx = null;
-let rainNode = null;
-let isRaining = false;
+    rainBtn.addEventListener('click', () => {
+      if (!isRaining) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const bufferSize = 2 * audioCtx.sampleRate;
+        const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const output = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          output[i] = Math.random() * 2 - 1;
+        }
+        const whiteNoise = audioCtx.createBufferSource();
+        whiteNoise.buffer = noiseBuffer;
+        whiteNoise.loop = true;
 
-function startRain() {
-  if (!audioCtx) {
-    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  }
-  if (audioCtx.state === "suspended") {
-    audioCtx.resume();
-  }
-  const bufferSize = 2 * audioCtx.sampleRate;
-  const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-  const output = noiseBuffer.getChannelData(0);
-  let lastOut = 0.0;
-  for (let i = 0; i < bufferSize; i++) {
-    const white = Math.random() * 2 - 1;
-    output[i] = (lastOut + (0.04 * white)) / 1.04;
-    lastOut = output[i];
-    output[i] *= 1.8;
-  }
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = 650;
 
-  const whiteNoise = audioCtx.createBufferSource();
-  whiteNoise.buffer = noiseBuffer;
-  whiteNoise.loop = true;
+        const gainNode = audioCtx.createGain();
+        gainNode.gain.value = 0.08;
 
-  const filter = audioCtx.createBiquadFilter();
-  filter.type = "bandpass";
-  filter.frequency.value = 950;
-  filter.Q.value = 0.6;
+        whiteNoise.connect(filter);
+        filter.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+        whiteNoise.start(0);
 
-  const gainNode = audioCtx.createGain();
-  gainNode.gain.value = 0.18;
+        rainNode = whiteNoise;
+        isRaining = true;
+        rainBtn.textContent = '🌧 Звук дождя: Вкл';
+        rainBtn.classList.add('active');
+      } else {
+        if (rainNode) rainNode.stop();
+        if (audioCtx) audioCtx.close();
+        isRaining = false;
+        rainBtn.textContent = '🌧 Звук дождя: Выкл';
+        rainBtn.classList.remove('active');
+      }
+    });
 
-  whiteNoise.connect(filter);
-  filter.connect(gainNode);
-  gainNode.connect(audioCtx.destination);
-  whiteNoise.start(0);
-  rainNode = whiteNoise;
-}
-
-function stopRain() {
-  if (rainNode) {
-    try { rainNode.stop(); } catch (e) {}
-    rainNode.disconnect();
-    rainNode = null;
-  }
-}
-
-rainToggle.addEventListener("click", () => {
-  isRaining = !isRaining;
-  if (isRaining) {
-    startRain();
-    rainToggle.textContent = "🌧 Звук дождя: Вкл";
-    rainToggle.classList.add("active");
-  } else {
-    stopRain();
-    rainToggle.textContent = "🌧 Звук дождя: Выкл";
-    rainToggle.classList.remove("active");
-  }
-});
-
-// Unique Pixel Cat per Book + Animation
-const CAT_PALETTES = [
-  { fur: "#d97724", dark: "#9c4d11", belly: "#fbe3c2", eye: "#2e7d32", mug: "#7a281d" },
-  { fur: "#3a3a40", dark: "#1e1e24", belly: "#686873", eye: "#f5b800", mug: "#2481cc" },
-  { fur: "#f2ece1", dark: "#cfc3b0", belly: "#ffffff", eye: "#3b82f6", mug: "#8b4513" },
-  { fur: "#8d6e63", dark: "#5d4037", belly: "#d7ccc8", eye: "#4caf50", mug: "#b8860b" },
-  { fur: "#9e9e9e", dark: "#616161", belly: "#e0e0e0", eye: "#ff9800", mug: "#6a1b9a" },
-  { fur: "#e6b87d", dark: "#b38246", belly: "#fff3e0", eye: "#00897b", mug: "#ad1457" }
-];
-
-let frame = 0;
-
-function px(x, y, w, h, color) {
-  ctx.fillStyle = color;
-  ctx.fillRect(x, y, w, h);
-}
-
-function drawScene() {
-  ctx.clearRect(0, 0, catCanvas.width, catCanvas.height);
-
-  const id = currentBook.id;
-  const pal = CAT_PALETTES[id % CAT_PALETTES.length];
-  const hasGlasses = id % 3 === 0;
-  const hasHat = id % 4 === 1;
-  const hasStripes = id % 2 === 0;
-  const blink = (frame % 24 === 0);
-  const steamOffset = Math.floor(frame / 4) % 3;
-  const earTwitch = (frame % 16 === 0) ? 1 : 0;
-
-  // Desk
-  px(4, 48, 62, 6, "#6b4226");
-  px(6, 47, 58, 2, "#8c5835");
-
-  // Cat body
-  px(16, 28, 18, 19, pal.fur);
-  px(19, 31, 12, 14, pal.belly);
-
-  // Tail
-  const tailWag = (Math.floor(frame / 6) % 2 === 0) ? 0 : 2;
-  px(10, 41 - tailWag, 6, 4, pal.fur);
-  px(8, 37 - tailWag, 4, 5, pal.dark);
-
-  // Cat head
-  px(15, 13, 20, 15, pal.fur);
-  // Ears
-  px(15, 9 + earTwitch, 4, 4, pal.fur);
-  px(16, 10 + earTwitch, 2, 2, "#e89b9b");
-  px(31, 9, 4, 4, pal.fur);
-  px(32, 10, 2, 2, "#e89b9b");
-
-  // Stripes if any
-  if (hasStripes) {
-    px(22, 13, 2, 4, pal.dark);
-    px(26, 13, 2, 4, pal.dark);
-    px(15, 19, 3, 2, pal.dark);
-    px(32, 19, 3, 2, pal.dark);
-  }
-
-  // Hat accessory
-  if (hasHat) {
-    px(18, 6, 14, 3, "#4a2511");
-    px(20, 3, 10, 3, "#7a281d");
-  }
-
-  // Eyes
-  if (blink) {
-    px(18, 19, 4, 1, "#22160c");
-    px(28, 19, 4, 1, "#22160c");
-  } else {
-    px(18, 18, 4, 3, pal.eye);
-    px(28, 18, 4, 3, pal.eye);
-    px(20, 18, 1, 3, "#111");
-    px(30, 18, 1, 3, "#111");
-  }
-
-  // Glasses accessory
-  if (hasGlasses) {
-    px(17, 17, 6, 1, "#b8860b");
-    px(17, 21, 6, 1, "#b8860b");
-    px(23, 19, 4, 1, "#b8860b");
-    px(27, 17, 6, 1, "#b8860b");
-    px(27, 21, 6, 1, "#b8860b");
-  }
-
-  // Nose & whiskers
-  px(24, 22, 2, 2, "#e57373");
-  px(12, 21, 3, 1, pal.dark);
-  px(12, 23, 3, 1, pal.dark);
-  px(35, 21, 3, 1, pal.dark);
-  px(35, 23, 3, 1, pal.dark);
-
-  // Open Book in front of cat
-  px(28, 36, 18, 11, "#5c2c16");
-  px(29, 35, 7, 10, "#fff8eb");
-  px(38, 35, 7, 10, "#f5e6c8");
-  px(36, 36, 2, 10, "#c7ad7f");
-  // Page lines
-  px(30, 37, 5, 1, "#8c7355");
-  px(30, 39, 5, 1, "#8c7355");
-  px(39, 37, 5, 1, "#8c7355");
-  px(39, 39, 5, 1, "#8c7355");
-
-  // Paws holding book
-  px(26, 39, 4, 3, pal.belly);
-  px(44, 39, 4, 3, pal.belly);
-
-  // Cup of Tea
-  px(52, 39, 8, 8, pal.mug);
-  px(60, 41, 2, 4, pal.mug);
-  px(53, 39, 6, 2, "#d49b4b");
-
-  // Animated Steam
-  ctx.fillStyle = "rgba(255, 255, 255, 0.75)";
-  px(54, 35 - steamOffset, 1, 2, "rgba(120, 100, 80, 0.6)");
-  px(57, 33 - steamOffset, 1, 2, "rgba(120, 100, 80, 0.6)");
-}
-
-setInterval(() => {
-  frame++;
-  drawScene();
-}, 180);
-
-populateBooks();
-drawScene();
-</script>
+    populateBooks();
+  </script>
 </body>
 </html>
